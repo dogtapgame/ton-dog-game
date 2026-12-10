@@ -1,5 +1,6 @@
 
 import os
+import asyncio
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -17,15 +18,14 @@ class HealthHandler(BaseHTTPRequestHandler):
         pass
 
 
-def start_bot():
-    run_bot()
-
-
-if __name__ == "__main__":
-    bot_thread = threading.Thread(target=start_bot, daemon=True)
-    bot_thread.start()
-
+def start_server():
     port = int(os.environ.get("PORT", 10000))
     server = ThreadingHTTPServer(("0.0.0.0", port), HealthHandler)
     print(f"TON DOG server running on port {port}")
     server.serve_forever()
+
+
+if __name__ == "__main__":
+    threading.Thread(target=start_server, daemon=True).start()
+    print("Starting TON DOG Telegram bot...")
+    run_bot()
