@@ -1,76 +1,444 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#071b36">
 <title>TON DOG GAME</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
-:root{--navy:#071b36;--blue:#123f70;--gold:#ffd66b;--gold2:#f4a928;--ink:#eaf5ff;--muted:#a9c3df;--panel:#102d50;--line:#2b5c88}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#23639a 0,#102d50 38%,#06152b 78%);padding:16px 14px 30px;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#9bd5ff 1px,transparent 1px);background-size:25px 25px}
-.wrap{position:relative;z-index:1;max-width:500px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}.brand{font-weight:1000;letter-spacing:1.5px;font-size:17px;color:#fff;text-shadow:0 2px 0 #061329}.brand span{color:var(--gold)}.live{font-size:10px;letter-spacing:1px;font-weight:900;color:#b9f7dc;background:#104c4a;border:1px solid #267d70;padding:7px 11px;border-radius:30px}
-.hero{text-align:center;padding:10px 8px 18px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold);text-transform:uppercase}.hero h1{font-size:29px;line-height:1.1;margin:8px 0 4px;font-weight:1000;text-shadow:0 3px 0 #06152b}.hero p{margin:0;color:var(--muted);font-size:12px}
-.panel{background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff0c,transparent 45%);pointer-events:none}.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}.balance{font-size:34px;font-weight:1000;color:var(--gold);text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px}.balance small{font-size:13px;color:#ffe7a5}
-.dog-stage{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 8px}.halo{position:absolute;width:178px;height:178px;border-radius:50%;background:radial-gradient(circle,#55bfff44,#2b8ce522 55%,transparent 70%);border:1px solid #8bd5ff33;box-shadow:0 0 45px #40aaff22}.dog{position:relative;font-size:116px;line-height:1;cursor:pointer;user-select:none;filter:drop-shadow(0 13px 4px #020b19aa);transform:translateY(-3px);animation:bob 2.4s ease-in-out infinite}.dog:active{transform:scale(.91)}@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}.coin{position:absolute;font-size:25px;animation:float 3s ease-in-out infinite}.c1{left:12%;top:28%}.c2{right:12%;top:22%;animation-delay:.7s}.c3{right:20%;bottom:5%;animation-delay:1.2s}@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-13px) rotate(10deg)}}
-.energy-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#c6ddf2;margin:5px 2px 7px}.bar{height:11px;background:#06172c;border:1px solid #315c82;border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#28c7ff,#7be8ff);border-radius:20px;box-shadow:0 0 12px #37caff;transition:width .25s}
-.tapbtn{width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;cursor:pointer}.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smallbtn{border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;background:linear-gradient(180deg,#1b4b78,#123357);color:#eaf6ff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #06172a;cursor:pointer}.smallbtn.gold{background:linear-gradient(180deg,#ffe49a,#f5b832);color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414}
-.notice{min-height:18px;color:#ffe49a;font-size:11px;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}.section-title h2{font-size:16px;letter-spacing:.5px;margin:0;font-weight:1000}.tag{font-size:9px;color:#b9ddff;border:1px solid #477ba4;border-radius:20px;padding:5px 8px;font-weight:900;letter-spacing:1px}.shopgrid{display:grid;gap:10px}.pack{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #376b98;box-shadow:inset 0 1px 0 #ffffff12}.pack-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#ffe9a9,#d99525);box-shadow:0 4px 0 #87530f;flex-shrink:0}.pack-info{flex:1;min-width:0}.pack-info b{display:block;font-size:13px}.pack-info small{color:#b5cce3;font-size:10px}.buy{border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:11px;box-shadow:0 3px 0 #95600f;cursor:pointer}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
+:root{
+--navy:#071b36;
+--blue:#123f70;
+--gold:#ffd66b;
+--gold2:#f4a928;
+--ink:#eaf5ff;
+--muted:#a9c3df;
+--panel:#102d50;
+--line:#2b5c88
+}
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;color:var(--ink);
+font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+background:radial-gradient(ellipse at 50% -10%,#23639a 0,#102d50 38%,#06152b 78%);
+padding:16px 14px 30px;overflow-x:hidden
+}
+body:before{
+content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+background-image:radial-gradient(#9bd5ff 1px,transparent 1px);
+background-size:25px 25px
+}
+.wrap{position:relative;z-index:1;max-width:500px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:17px;color:#fff;text-shadow:0 2px 0 #061329}
+.brand span{color:var(--gold)}
+.live{
+font-size:10px;letter-spacing:1px;font-weight:900;color:#b9f7dc;
+background:#104c4a;border:1px solid #267d70;padding:7px 11px;border-radius:30px
+}
+.hero{text-align:center;padding:10px 8px 18px}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+.hero h1{font-size:29px;line-height:1.1;margin:8px 0 4px;font-weight:1000;text-shadow:0 3px 0 #06152b}
+.hero p{margin:0;color:var(--muted);font-size:12px}
+.panel{
+background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));
+border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;
+box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;
+position:relative;overflow:hidden
+}
+.panel:before{
+content:"";position:absolute;inset:0;
+background:linear-gradient(120deg,#ffffff0c,transparent 45%);
+pointer-events:none
+}
+.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}
+.balance{
+font-size:34px;font-weight:1000;color:var(--gold);
+text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px
+}
+.balance small{font-size:13px;color:#ffe7a5}
+.dog-stage{
+height:205px;display:flex;align-items:center;justify-content:center;
+position:relative;margin:2px 0 8px
+}
+.halo{
+position:absolute;width:178px;height:178px;border-radius:50%;
+background:radial-gradient(circle,#55bfff44,#2b8ce522 55%,transparent 70%);
+border:1px solid #8bd5ff33;box-shadow:0 0 45px #40aaff22
+}
+.dog{
+position:relative;width:165px;height:165px;z-index:2;
+cursor:pointer;user-select:none;filter:drop-shadow(0 13px 7px #020b19aa);
+transform:translateY(-3px);animation:bob 2.4s ease-in-out infinite;
+-webkit-tap-highlight-color:transparent
+}
+.dog svg{width:100%;height:100%;overflow:visible}
+.dog:active{transform:scale(.91)}
+@keyframes bob{
+0%,100%{translate:0 0}
+50%{translate:0 -9px}
+}
+.coin{position:absolute;font-size:25px;animation:float 3s ease-in-out infinite}
+.c1{left:12%;top:28%}
+.c2{right:12%;top:22%;animation-delay:.7s}
+.c3{right:20%;bottom:5%;animation-delay:1.2s}
+@keyframes float{
+0%,100%{transform:translateY(0) rotate(-8deg)}
+50%{transform:translateY(-13px) rotate(10deg)}
+}
+.energy-head{
+display:flex;justify-content:space-between;font-size:11px;
+font-weight:900;color:#c6ddf2;margin:5px 2px 7px
+}
+.bar{
+height:11px;background:#06172c;border:1px solid #315c82;
+border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 4px #0008
+}
+.bar>i{
+display:block;height:100%;width:0;
+background:linear-gradient(90deg,#28c7ff,#7be8ff);
+border-radius:20px;box-shadow:0 0 12px #37caff;transition:width .25s
+}
+.tapbtn{
+width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;
+background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);
+color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;
+text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;
+cursor:pointer
+}
+.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}
+.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smallbtn{
+border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;
+background:linear-gradient(180deg,#1b4b78,#123357);
+color:#eaf6ff;font-weight:900;font-size:12px;
+box-shadow:0 4px 0 #06172a;cursor:pointer
+}
+.smallbtn.gold{
+background:linear-gradient(180deg,#ffe49a,#f5b832);
+color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414
+}
+.notice{min-height:18px;color:#ffe49a;font-size:11px;margin-top:10px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}
+.section-title h2{font-size:16px;letter-spacing:.5px;margin:0;font-weight:1000}
+.tag{
+font-size:9px;color:#b9ddff;border:1px solid #477ba4;
+border-radius:20px;padding:5px 8px;font-weight:900;letter-spacing:1px
+}
+.shopgrid{display:grid;gap:10px}
+.pack{
+display:flex;align-items:center;gap:12px;text-align:left;padding:12px;
+border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);
+border:1px solid #376b98;box-shadow:inset 0 1px 0 #ffffff12
+}
+.pack-icon{
+width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+font-size:27px;background:linear-gradient(145deg,#ffe9a9,#d99525);
+box-shadow:0 4px 0 #87530f;flex-shrink:0
+}
+.pack-info{flex:1;min-width:0}
+.pack-info b{display:block;font-size:13px}
+.pack-info small{color:#b5cce3;font-size:10px}
+.buy{
+border:0;border-radius:11px;padding:10px 12px;
+background:linear-gradient(180deg,#ffe99b,#f3b52f);
+color:#422800;font-weight:1000;font-size:11px;
+box-shadow:0 3px 0 #95600f;cursor:pointer
+}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{
+min-height:88px;text-align:left;padding:14px;border-radius:16px;
+background:linear-gradient(145deg,#194574,#102b4b);
+border:1px solid #376b98;box-shadow:0 4px 0 #06182c
+}
+.tile .ico{font-size:24px}
+.tile b{display:block;font-size:12px;margin-top:5px}
+.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}
+.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}
+.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
 </style>
 </head>
-<body><main class="wrap">
-<header class="top"><div class="brand">🐾 TON <span>DOG GAME</span></div><div class="live">● PLAY & EARN</div></header>
-<section class="hero"><div class="eyebrow">Welcome, Dog Trainer</div><h1>LET'S GET PAW-SOME!</h1><p>Tap your best friend and collect points.</p></section>
-<section class="panel" aria-label="Game balance and tapping">
- <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
- <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
- <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 500</span></div><div class="bar"><i id="energybar"></i></div>
- <button class="tapbtn" id="tap">🐾 TAP TO EARN</button>
- <div class="subrow"><button class="smallbtn gold" id="daily">🎁 DAILY REWARD +100</button><button class="smallbtn" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
- <div class="notice" id="notice" aria-live="polite"></div>
+
+<body>
+<main class="wrap">
+
+<header class="top">
+<div class="brand">🐾 TON <span>DOG GAME</span></div>
+<div class="live">● PLAY & EARN</div>
+</header>
+
+<section class="hero">
+<div class="eyebrow">Welcome, Dog Trainer</div>
+<h1>LET'S GET PAW-SOME!</h1>
+<p>Tap your best friend and collect points.</p>
 </section>
-<section class="panel"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
- <div class="pack"><div class="pack-icon">🐶</div><div class="pack-info"><b>Puppy Pack</b><small>1,000 points · 50 ⭐</small></div><button class="buy" onclick="buy('starter')">BUY</button></div>
- <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
- <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
- </div></section>
-<section class="panel"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
- <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
- </div></section>
-<section class="panel"><div class="section-title"><h2>🏆 LEADERBOARD</h2><span class="tag">TOP PLAYERS</span></div><div id="leaders" class="leaders">Loading players...</div></section>
-<div class="foot">TON DOG GAME · Keep tapping, good dog! 🐾<br>Wallet and additional game features are not enabled in this build.</div>
+
+<section class="panel" aria-label="Game balance and tapping">
+
+<div class="balance-label">YOUR POINTS</div>
+<div class="balance"><span id="points">—</span> <small>PTS</small></div>
+
+<div class="dog-stage">
+<div class="halo"></div>
+<span class="coin c1">🪙</span>
+<span class="coin c2">✨</span>
+<span class="coin c3">🦴</span>
+
+<div class="dog" id="dog" role="button" aria-label="Tap dog">
+
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff0c9"/>
+<stop offset=".48" stop-color="#e9b96e"/>
+<stop offset="1" stop-color="#b97632"/>
+</linearGradient>
+<linearGradient id="lightfur" x1="0" y1="0" x2="0.8" y2="1">
+<stop offset="0" stop-color="#fff9e8"/>
+<stop offset="1" stop-color="#e7c995"/>
+</linearGradient>
+<linearGradient id="earfur" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#9b572d"/>
+<stop offset="1" stop-color="#542b24"/>
+</linearGradient>
+<radialGradient id="nose">
+<stop offset="0" stop-color="#555"/>
+<stop offset="1" stop-color="#080c15"/>
+</radialGradient>
+</defs>
+
+<!-- Tail -->
+<path d="M143 130 Q178 115 173 91 Q170 77 158 87 Q170 105 140 110"
+fill="none" stroke="#c88a48" stroke-width="13" stroke-linecap="round"/>
+
+<!-- Body -->
+<ellipse cx="101" cy="143" rx="58" ry="42" fill="url(#fur)"/>
+<ellipse cx="104" cy="148" rx="34" ry="29" fill="url(#lightfur)"/>
+
+<!-- Legs -->
+<path d="M62 151 Q54 174 65 181 Q76 185 82 175 L83 151Z" fill="url(#fur)"/>
+<path d="M113 153 Q107 175 119 181 Q133 185 139 173 L137 148Z" fill="url(#fur)"/>
+<ellipse cx="70" cy="179" rx="15" ry="7" fill="#f7dfb5"/>
+<ellipse cx="127" cy="179" rx="15" ry="7" fill="#f7dfb5"/>
+
+<!-- Ears -->
+<path d="M50 66 Q27 19 42 12 Q62 8 78 55Z" fill="url(#earfur)"/>
+<path d="M150 66 Q174 19 158 12 Q139 8 123 55Z" fill="url(#earfur)"/>
+<path d="M49 49 Q39 25 46 24 Q57 28 65 52Z" fill="#d58b75"/>
+<path d="M151 49 Q162 25 154 24 Q143 28 135 52Z" fill="#d58b75"/>
+
+<!-- Head -->
+<ellipse cx="100" cy="83" rx="62" ry="58" fill="url(#fur)"/>
+
+<!-- Face patches -->
+<ellipse cx="73" cy="88" rx="21" ry="24" fill="url(#lightfur)"/>
+<ellipse cx="127" cy="88" rx="21" ry="24" fill="url(#lightfur)"/>
+<ellipse cx="100" cy="109" rx="34" ry="25" fill="url(#lightfur)"/>
+
+<!-- Eyes -->
+<ellipse cx="77" cy="79" rx="6" ry="8" fill="#25170f"/>
+<ellipse cx="123" cy="79" rx="6" ry="8" fill="#25170f"/>
+<circle cx="79" cy="76" r="2.2" fill="#fff"/>
+<circle cx="125" cy="76" r="2.2" fill="#fff"/>
+
+<!-- Eyebrows -->
+<path d="M67 66 Q76 61 84 66" stroke="#9c633b" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M116 66 Q125 61 133 66" stroke="#9c633b" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+<!-- Muzzle -->
+<ellipse cx="100" cy="104" rx="23" ry="17" fill="#fff8e9"/>
+<ellipse cx="100" cy="98" rx="10" ry="7" fill="url(#nose)"/>
+<path d="M100 105 Q100 115 91 116 M100 105 Q100 115 109 116"
+stroke="#68402e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+<!-- Tongue -->
+<path d="M92 118 Q100 130 108 118 Q108 137 100 137 Q92 134 92 118Z"
+fill="#ed7184"/>
+<path d="M100 122 L100 132" stroke="#c84e68" stroke-width="1.5"/>
+
+<!-- Collar -->
+<path d="M51 128 Q100 151 149 128" fill="none" stroke="#1765a8" stroke-width="10" stroke-linecap="round"/>
+<path d="M100 139 L91 151 L100 164 L109 151Z" fill="#ffd34e" stroke="#bd7d18" stroke-width="2"/>
+<circle cx="100" cy="151" r="3" fill="#fff1ae"/>
+
+<!-- Shine -->
+<ellipse cx="61" cy="57" rx="7" ry="13" fill="#fff" opacity=".22" transform="rotate(-30 61 57)"/>
+<ellipse cx="145" cy="55" rx="5" ry="10" fill="#fff" opacity=".16" transform="rotate(30 145 55)"/>
+</svg>
+
+</div>
+</div>
+
+<div class="energy-head">
+<span>⚡ ENERGY</span>
+<span><b id="energy">—</b> / 500</span>
+</div>
+<div class="bar"><i id="energybar"></i></div>
+
+<button class="tapbtn" id="tap">🐾 TAP TO EARN</button>
+
+<div class="subrow">
+<button class="smallbtn gold" id="daily">🎁 DAILY REWARD +100</button>
+<button class="smallbtn" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button>
+</div>
+
+<div class="notice" id="notice" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<div class="section-title">
+<h2>🛍️ DOG SHOP</h2>
+<span class="tag">POWER UP</span>
+</div>
+<div class="shopgrid">
+
+<div class="pack">
+<div class="pack-icon">🐶</div>
+<div class="pack-info">
+<b>Puppy Pack</b>
+<small>1,000 points · 50 ⭐</small>
+</div>
+<button class="buy" onclick="buy('starter')">BUY</button>
+</div>
+
+<div class="pack">
+<div class="pack-icon">🦴</div>
+<div class="pack-info">
+<b>Good Boy Pack</b>
+<small>3,500 points · 150 ⭐</small>
+</div>
+<button class="buy" onclick="buy('pro')">BUY</button>
+</div>
+
+<div class="pack">
+<div class="pack-icon">👑</div>
+<div class="pack-info">
+<b>Legendary Dog Pack</b>
+<small>10,000 points · 400 ⭐</small>
+</div>
+<button class="buy" onclick="buy('mega')">BUY</button>
+</div>
+
+</div>
+</section>
+
+<section class="panel">
+<div class="section-title">
+<h2>🎮 GAME CENTER</h2>
+<span class="tag">COMING SOON</span>
+</div>
+<div class="tiles">
+<div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div>
+<div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">COMING SOON</span></div>
+<div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div>
+<div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-title">
+<h2>🏆 LEADERBOARD</h2>
+<span class="tag">TOP PLAYERS</span>
+</div>
+<div id="leaders" class="leaders">Loading players...</div>
+</section>
+
+<div class="foot">
+TON DOG GAME · Keep tapping, good dog! 🐾<br>
+Wallet and additional game features are not enabled in this build.
+</div>
+
 </main>
+
 <script>
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
-const headers=()=>({'Authorization':'tma '+(tg?.initData||''),'Content-Type':'application/json'});
+
+const headers=()=>({
+'Authorization':'tma '+(tg?.initData||''),
+'Content-Type':'application/json'
+});
+
 const $=id=>document.getElementById(id);
-function note(s){$('notice').textContent=s;}
+
+function note(s){
+$('notice').textContent=s;
+}
+
 async function api(path,method='GET'){
-  const r=await fetch(path,{method,headers:headers()});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Request failed');
-  return d;
+const r=await fetch(path,{method,headers:headers()});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.error||'Request failed');
+return d;
 }
+
 async function refresh(){
-  try{const d=await api('/api/state');$('points').textContent=Number(d.points).toLocaleString();$('energy').textContent=d.energy;$('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/500*100))+'%';}
-  catch(e){$('points').textContent='—';$('energy').textContent='—';$('energybar').style.width='0%';note('Please open this game from the Telegram bot.');}
+try{
+const d=await api('/api/state');
+$('points').textContent=Number(d.points).toLocaleString();
+$('energy').textContent=d.energy;
+$('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/500*100))+'%';
 }
+catch(e){
+$('points').textContent='—';
+$('energy').textContent='—';
+$('energybar').style.width='0%';
+note('Please open this game from the Telegram bot.');
+}
+}
+
 async function tap(){
-  try{await api('/api/tap','POST');await refresh();}catch(e){note(e.message);}
+try{
+await api('/api/tap','POST');
+await refresh();
+}catch(e){
+note(e.message);
 }
-$('tap').onclick=tap;$('dog').onclick=tap;
-$('daily').onclick=async()=>{try{await api('/api/daily','POST');note('Daily reward claimed! +100 points');await refresh();}catch(e){note(e.message);}};
+}
+
+$('tap').onclick=tap;
+$('dog').onclick=tap;
+
+$('daily').onclick=async()=>{
+try{
+await api('/api/daily','POST');
+note('Daily reward claimed! +100 points');
+await refresh();
+}catch(e){
+note(e.message);
+}
+};
+
 async function loadLeaders(){
- try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
- catch(e){$('leaders').textContent='Leaderboard unavailable';}
+try{
+const d=await api('/api/leaderboard');
+$('leaders').innerHTML=d.players.length
+?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>')
+:'No players yet';
 }
+catch(e){
+$('leaders').textContent='Leaderboard unavailable';
+}
+}
+
 function buy(pack){
- const username=(window.DOG_BOT_USERNAME||'').replace('@','');
- if(!username){note('Set DOG_BOT_USERNAME in index.html or contact admin.');return;}
- const url='https://t.me/'+username+'?start=shop_'+pack;
- if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');
+const username=(window.DOG_BOT_USERNAME||'').replace('@','');
+if(!username){
+note('Set DOG_BOT_USERNAME in index.html or contact admin.');
+return;
 }
-refresh();loadLeaders();setInterval(refresh,10000);
-</script></body></html>
+const url='https://t.me/'+username+'?start=shop_'+pack;
+if(tg?.openTelegramLink)tg.openTelegramLink(url);
+else window.open(url,'_blank');
+}
+
+refresh();
+loadLeaders();
+setInterval(refresh,10000);
+</script>
+
+</body>
+</html>
