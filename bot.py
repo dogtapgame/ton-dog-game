@@ -1,424 +1,178 @@
-
 import os
 import logging
-
-from dotenv import load_dotenv
-from telegram import (
-    Update,
-    WebAppInfo,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-    LabeledPrice,
-    BotCommand,
-)
+from telegram import Update, BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice, WebAppInfo
 from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    PreCheckoutQueryHandler,
-    MessageHandler,
-    ContextTypes,
-    filters,
+    Application, CommandHandler, CallbackQueryHandler, PreCheckoutQueryHandler,
+    MessageHandler, ContextTypes, filters
 )
+from database import init_db, player, add_points, record_payment, top_players
 
-from database import (
-    init_db,
-    player,
-    add_points,
-    record_payment,
-    top_players,
-)
-
-load_dotenv()
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
 
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip().rstrip("/")
-
-ADMIN_IDS = {
-    int(x.strip())
-    for x in os.getenv("ADMIN_IDS", "").split(",")
-    if x.strip().isdigit()
-}
+BOT_USERNAME = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip().isdigit()}
 
 PACKAGES = {
-    "starter": {
-        "title": "Puppy Pack",
-        "stars": 50,
-        "points": 1000,
-    },
-    "pro": {
-        "title": "Good Boy Pack",
-        "stars": 150,
-        "points": 3500,
-    },
-    "mega": {
-        "title": "Legendary Dog Pack",
-        "stars": 400,
-        "points": 10000,
-    },
+    "starter": {"title": "Puppy Pack", "stars": 50, "points": 1000},
+    "pro": {"title": "Good Boy Pack", "stars": 150, "points": 3500},
+    "mega": {"title": "Legendary Dog Pack", "stars": 400, "points": 10000},
 }
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
-
-log = logging.getLogger("ton-dog")
-
-
 async def setup_commands(app):
-    commands = [
-        BotCommand("start", "Start TON DOG"),
-        BotCommand("play", "Play the game"),
-        BotCommand("shop", "Open game shop"),
+    await app.bot.set_my_commands([
+        BotCommand("start", "Start the game"),
+        BotCommand("play", "Open the game"),
+        BotCommand("shop", "Buy point packages"),
         BotCommand("leaderboard", "Top players"),
-        BotCommand("myid", "Show Telegram ID"),
+        BotCommand("myid", "Show your Telegram ID"),
         BotCommand("terms", "Game terms"),
         BotCommand("paysupport", "Payment support"),
-        BotCommand("admin", "Admin menu"),
-        BotCommand("stats", "Game statistics"),
-        BotCommand("addpoints", "Add player points"),
-    ]
-
-    await app.bot.set_my_commands(commands)
-    log.info("Telegram commands registered.")
-
-
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    u = update.effective_user
-    player(u.id, u.username)
-
-    keyboard = InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                "🐶 PLAY TON DOG",
-                web_app=WebAppInfo(url=WEBAPP_URL),
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                "🛒 OPEN SHOP",
-                callback_data="open_shop",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                "🏆 LEADERBOARD",
-                callback_data="open_leaderboard",
-            )
-        ],
     ])
 
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    p = player(update.effective_user.id, update.effective_user.username)
+    if context.args and context.args[0].startswith("shop_"):
+        key = context.args[0][5:]
+        await send_invoice(update, context, key)
+        return
+    keyboard = []
+    if WEBAPP_URL:
+        keyboard.append([InlineKeyboardButton("🐶 PLAY DOG GAME", web_app=WebAppInfo(url=WEBAPP_URL))])
+    keyboard.append([InlineKeyboardButton("🛒 SHOP", callback_data="open_shop")])
     await update.message.reply_text(
-        "🐶 WELCOME TO TON DOG!\n\n"
-        "Tap your puppy, earn game points, "
-        "complete rewards and climb the leaderboard.\n\n"
-        "Use /shop to buy game packs.\n\n"
-        "Game points are virtual and cannot be withdrawn.",
-        reply_markup=keyboard,
+        f"Welcome to TON DOG GAME!\nYour points: {p['points']}\nTap, earn, and climb the leaderboard.",
+        reply_markup=InlineKeyboardMarkup(keyboard)
     )
-
 
 async def play(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await start(update, context)
-
+    if not WEBAPP_URL:
+        await update.message.reply_text("Game URL is not configured yet. Set WEBAPP_URL in Render.")
+        return
+    await update.message.reply_text("Open the game:", reply_markup=InlineKeyboardMarkup([
+        [InlineKeyboardButton("🐶 PLAY", web_app=WebAppInfo(url=WEBAPP_URL))]
+    ]))
 
 async def shop(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    u = update.effective_user
-    player(u.id, u.username)
+    await show_shop(update.effective_message)
 
+async def show_shop(message):
     rows = []
-
-    for key, p in PACKAGES.items():
-        rows.append([
-            InlineKeyboardButton(
-                f'{p["title"]} — {p["stars"]} ⭐',
-                callback_data=f"buy:{key}",
-            )
-        ])
-
-    await update.message.reply_text(
-        "🛒 TON DOG SHOP\n\nChoose a game pack using Telegram Stars:",
-        reply_markup=InlineKeyboardMarkup(rows),
+    for key, pack in PACKAGES.items():
+        rows.append([InlineKeyboardButton(
+            f"{pack['title']} — {pack['stars']} ⭐",
+            callback_data=f"buy:{key}"
+        )])
+    await message.reply_text(
+        "🛒 DOG SHOP\nChoose a package. Payment is processed securely using Telegram Stars.",
+        reply_markup=InlineKeyboardMarkup(rows)
     )
 
-
-async def buy_callback(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
-    q = update.callback_query
-    await q.answer()
-
-    if q.data == "open_shop":
-        rows = [
-            [
-                InlineKeyboardButton(
-                    f'{p["title"]} — {p["stars"]} ⭐',
-                    callback_data=f"buy:{key}",
-                )
-            ]
-            for key, p in PACKAGES.items()
-        ]
-
-        await q.message.reply_text(
-            "🛒 TON DOG SHOP",
-            reply_markup=InlineKeyboardMarkup(rows),
-        )
+async def send_invoice(update, context, key):
+    pack = PACKAGES.get(key)
+    if not pack:
+        msg = update.effective_message
+        if msg:
+            await msg.reply_text("Package not found. Use /shop.")
         return
-
-    if q.data == "open_leaderboard":
-        rows = top_players()
-
-        if not rows:
-            await q.message.reply_text("No players yet.")
-            return
-
-        lines = ["🏆 TOP DOGS"]
-
-        for i, r in enumerate(rows, 1):
-            name = (
-                "@" + r["username"]
-                if r["username"]
-                else f'Player {r["user_id"]}'
-            )
-            lines.append(f'{i}. {name} — {r["points"]:,} pts')
-
-        await q.message.reply_text("\n".join(lines))
-        return
-
-    if not q.data.startswith("buy:"):
-        return
-
-    key = q.data.split(":", 1)[1]
-    p = PACKAGES.get(key)
-
-    if not p:
-        await q.message.reply_text("Unknown package.")
-        return
-
     await context.bot.send_invoice(
-        chat_id=q.from_user.id,
-        title=p["title"],
-        description=(
-            f'{p["points"]:,} virtual TON DOG game points. '
-            "No cash or withdrawal value."
-        ),
-        payload=f"dogpack:{key}:{q.from_user.id}",
+        chat_id=update.effective_chat.id,
+        title=pack["title"],
+        description=f"{pack['points']:,} Dog Points",
+        payload=f"dogpoints:{key}",
         provider_token="",
         currency="XTR",
-        prices=[
-            LabeledPrice(p["title"], p["stars"])
-        ],
+        prices=[LabeledPrice(pack["title"], pack["stars"])],
     )
 
+async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    if q.data == "open_shop":
+        await show_shop(q.message)
+    elif q.data.startswith("buy:"):
+        await send_invoice(update, context, q.data.split(":", 1)[1])
 
-async def precheckout(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
+async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.pre_checkout_query
-    parts = q.invoice_payload.split(":")
+    payload = q.invoice_payload or ""
+    key = payload.removeprefix("dogpoints:")
+    pack = PACKAGES.get(key)
+    if not pack or q.currency != "XTR" or q.total_amount != pack["stars"]:
+        await q.answer(ok=False, error_message="Invalid package. Please open /shop again.")
+        return
+    await q.answer(ok=True)
 
-    valid = (
-        len(parts) == 3
-        and parts[0] == "dogpack"
-        and parts[1] in PACKAGES
-        and parts[2].isdigit()
-        and int(parts[2]) == q.from_user.id
-        and q.currency == "XTR"
-        and q.total_amount == PACKAGES[parts[1]]["stars"]
-    )
-
-    await q.answer(
-        ok=valid,
-        error_message=(
-            None if valid
-            else "Invoice validation failed. Contact /paysupport."
-        ),
-    )
-
-
-async def successful_payment(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
-    sp = update.message.successful_payment
-    parts = sp.invoice_payload.split(":")
+async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    payment = update.message.successful_payment
+    payload = payment.invoice_payload or ""
+    key = payload.removeprefix("dogpoints:")
+    pack = PACKAGES.get(key)
+    if not pack:
+        await update.message.reply_text("Payment received, but package needs admin review.")
+        return
     uid = update.effective_user.id
-
-    if (
-        len(parts) != 3
-        or parts[0] != "dogpack"
-        or parts[1] not in PACKAGES
-        or not parts[2].isdigit()
-        or int(parts[2]) != uid
-    ):
-        await update.message.reply_text(
-            "Payment received but package could not be matched. "
-            "Please contact /paysupport."
-        )
-        return
-
-    key = parts[1]
-    p = PACKAGES[key]
-
-    if (
-        sp.currency != "XTR"
-        or sp.total_amount != p["stars"]
-    ):
-        await update.message.reply_text(
-            "Payment validation issue. Contact /paysupport."
-        )
-        return
-
-    inserted = record_payment(
-        sp.telegram_payment_charge_id,
-        uid,
-        key,
-        sp.total_amount,
+    fresh = record_payment(payment.telegram_payment_charge_id, uid, key, payment.total_amount)
+    if fresh:
+        add_points(uid, pack["points"])
+    await update.message.reply_text(
+        f"✅ Payment confirmed!\n{pack['points']:,} Dog Points {'added' if fresh else 'already credited'}."
     )
 
-    if inserted:
-        add_points(uid, p["points"])
-
-        await update.message.reply_text(
-            f'🐾 PAYMENT CONFIRMED!\n\n'
-            f'{p["points"]:,} game points credited.\n'
-            "Thank you for supporting TON DOG!"
-        )
-    else:
-        await update.message.reply_text(
-            "This payment has already been processed."
-        )
-
-
-async def leaderboard(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
-    rows = top_players()
-
+async def leaderboard(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    rows = top_players(10)
     if not rows:
         await update.message.reply_text("No players yet.")
         return
-
-    lines = ["🏆 TOP DOGS"]
-
-    for i, r in enumerate(rows, 1):
-        name = (
-            "@" + r["username"]
-            if r["username"]
-            else f'Player {r["user_id"]}'
-        )
-        lines.append(f'{i}. {name} — {r["points"]:,} pts')
-
+    lines = ["🏆 TOP DOG PLAYERS"]
+    for i, p in enumerate(rows, 1):
+        name = ("@" + p["username"]) if p["username"] else f"Player {p['user_id']}"
+        lines.append(f"{i}. {name} — {p['points']:,}")
     await update.message.reply_text("\n".join(lines))
 
-
 async def myid(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        f"Your Telegram ID: {update.effective_user.id}"
-    )
-
+    await update.message.reply_text(f"Your Telegram ID: {update.effective_user.id}")
 
 async def terms(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "TON DOG TERMS\n\n"
-        "Game points are virtual game credits only. "
-        "They are not cryptocurrency and cannot be transferred, "
-        "redeemed, sold or withdrawn.\n\n"
-        "Purchases are handled using Telegram Stars."
+        "Game points are virtual in-game items. Purchases of digital goods inside Telegram use Telegram Stars. "
+        "Points have no guaranteed cash value and are not withdrawable unless an official feature explicitly says so."
     )
 
-
-async def paysupport(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
-    await update.message.reply_text(
-        "PAYMENT SUPPORT\n\n"
-        "Please send your Telegram ID and payment receipt "
-        "details to the game administrator."
-    )
-
+async def paysupport(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("For payment help, contact the game administrator and include your Telegram payment receipt.")
 
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
+        await update.message.reply_text("Admin only.")
         return
-
-    await update.message.reply_text(
-        "ADMIN PANEL\n\n"
-        "/stats - Game statistics\n"
-        "/addpoints USER_ID AMOUNT - Add points"
-    )
-
+    await update.message.reply_text("Admin access confirmed.")
 
 async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
+        await update.message.reply_text("Admin only.")
         return
+    await update.message.reply_text(f"Top players recorded: {len(top_players(100000))}")
 
-    from database import db
-
-    with db() as c:
-        n = c.execute(
-            "SELECT COUNT(*) FROM players"
-        ).fetchone()[0]
-
-        pts = c.execute(
-            "SELECT COALESCE(SUM(points),0) FROM players"
-        ).fetchone()[0]
-
-    await update.message.reply_text(
-        f"📊 GAME STATISTICS\n\n"
-        f"Players: {n}\n"
-        f"Total points: {pts:,}"
-    )
-
-
-async def addpoints_cmd(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE,
-):
+async def addpoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
+        await update.message.reply_text("Admin only.")
         return
-
-    try:
-        uid = int(context.args[0])
-        amount = int(context.args[1])
-
-        if amount <= 0 or amount > 1_000_000:
-            raise ValueError
-
-        player(uid)
-        add_points(uid, amount)
-
-        await update.message.reply_text(
-            f"Added {amount:,} points to {uid}."
-        )
-
-    except (ValueError, IndexError):
-        await update.message.reply_text(
-            "Usage: /addpoints USER_ID AMOUNT"
-        )
-
+    if len(context.args) != 2 or not all(x.isdigit() for x in context.args):
+        await update.message.reply_text("Usage: /addpoints USER_ID AMOUNT")
+        return
+    uid, amount = map(int, context.args)
+    player(uid)
+    add_points(uid, amount)
+    await update.message.reply_text(f"Added {amount:,} points to {uid}.")
 
 def main():
     if not TOKEN:
-        raise RuntimeError("BOT_TOKEN environment variable is missing.")
-
-    if not WEBAPP_URL.startswith(("https://", "http://")):
-        raise RuntimeError("WEBAPP_URL is missing or invalid.")
-
+        raise RuntimeError("Missing BOT_TOKEN environment variable in Render.")
     init_db()
-
-    app = (
-        Application.builder()
-        .token(TOKEN)
-        .post_init(setup_commands)
-        .build()
-    )
-
+    app = Application.builder().token(TOKEN).post_init(setup_commands).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("play", play))
     app.add_handler(CommandHandler("shop", shop))
@@ -429,25 +183,11 @@ def main():
     app.add_handler(CommandHandler("admin", admin))
     app.add_handler(CommandHandler("stats", stats))
     app.add_handler(CommandHandler("addpoints", addpoints_cmd))
-
-    app.add_handler(
-        CallbackQueryHandler(buy_callback)
-    )
-
-    app.add_handler(
-        PreCheckoutQueryHandler(precheckout)
-    )
-
-    app.add_handler(
-        MessageHandler(
-            filters.SUCCESSFUL_PAYMENT,
-            successful_payment,
-        )
-    )
-
-    log.info("TON DOG BOT starting...")
+    app.add_handler(CallbackQueryHandler(callback))
+    app.add_handler(PreCheckoutQueryHandler(precheckout))
+    app.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
+    log.info("TON DOG GAME bot starting")
     app.run_polling(drop_pending_updates=True)
-
 
 if __name__ == "__main__":
     main()

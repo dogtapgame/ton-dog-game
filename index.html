@@ -1,36 +1,75 @@
 <!doctype html>
-<html><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TON DOG GAME</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>TON DOG</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#171b42,#39266c);color:#fff;font-family:system-ui;text-align:center}
-main{max-width:480px;margin:auto;padding:22px 18px}.card{background:#ffffff17;border:1px solid #ffffff25;border-radius:22px;padding:18px;margin:14px 0}
-h1{margin:8px}.stats{display:flex;justify-content:space-around;font-weight:700}
-#dog{font-size:130px;border:0;background:none;cursor:pointer;user-select:none;touch-action:manipulation;filter:drop-shadow(0 12px 12px #0005)}
-button{border:0;border-radius:14px;padding:13px 18px;margin:5px;background:#ffd34d;color:#302044;font-weight:800;font-size:16px}
-.small{opacity:.8;font-size:13px}.bar{height:12px;background:#ffffff35;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:#72e7a0}
-a{color:#ffe58b}
-</style></head><body><main>
-<h1>🐾 TON DOG</h1><p class="small">Tap your puppy. Grow your pack!</p>
-<div class="card stats"><div>🦴 Points<br><span id="points">0</span></div><div>⚡ Energy<br><span id="energy">0</span></div></div>
-<div class="card"><button id="dog" aria-label="Tap dog">🐶</button><p>Tap your dog to earn 1 game point!</p><div class="bar"><div class="fill" id="energybar"></div></div></div>
-<div class="card"><button id="daily">🎁 Daily reward</button><button id="shop">⭐ Shop</button><button id="leaders">🏆 Leaderboard</button></div>
-<div class="card" id="message">Welcome, dog lover!</div>
-<p class="small">Game points are virtual only. They are not cryptocurrency and cannot be withdrawn.</p>
-</main>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#170d35,#080817);color:#fff;font-family:Arial,sans-serif;text-align:center;padding:22px}
+.wrap{max-width:520px;margin:auto}.card{background:#251b45;border:1px solid #58458c;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 28px #0005}
+h1{margin:8px 0;color:#f7d56b}.dog{font-size:82px;cursor:pointer;user-select:none}.stat{font-size:20px;margin:8px}.muted{color:#c7bddf;font-size:13px}
+button,.buy{border:0;border-radius:14px;padding:13px 18px;background:#f5c84c;color:#211538;font-weight:bold;font-size:16px;margin:6px;cursor:pointer}
+button.secondary{background:#7456bb;color:white}.shopgrid{display:grid;gap:10px}.package{background:#35275b;border-radius:14px;padding:13px}
+a{color:#f5d46a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐶 TON DOG GAME</h1>
+  <div class="card">
+    <div class="dog" id="dog">🐕</div>
+    <div class="stat">⭐ Points: <b id="points">—</b></div>
+    <div class="stat">⚡ Energy: <b id="energy">—</b>/500</div>
+    <div class="muted">Tap the dog to earn points</div>
+    <button id="tap">TAP DOG</button>
+    <button class="secondary" id="daily">DAILY REWARD +100</button>
+    <div id="notice" class="muted"></div>
+  </div>
+  <div class="card">
+    <h2>🛒 DOG SHOP</h2>
+    <p class="muted">Choose a package. Checkout is completed in the Telegram bot using Stars.</p>
+    <div class="shopgrid">
+      <div class="package">🐾 Puppy Pack<br>1,000 points · 50 ⭐<br><button onclick="buy('starter')">BUY</button></div>
+      <div class="package">🦴 Good Boy Pack<br>3,500 points · 150 ⭐<br><button onclick="buy('pro')">BUY</button></div>
+      <div class="package">👑 Legendary Dog Pack<br>10,000 points · 400 ⭐<br><button onclick="buy('mega')">BUY</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🏆 LEADERBOARD</h2><div id="leaders" class="muted">Loading...</div>
+  </div>
+  <div class="muted">TON Connect wallet integration is not enabled in this build. In-game digital items use Telegram Stars.</div>
+</div>
 <script>
-const tg=window.Telegram.WebApp; tg.ready(); tg.expand();
-const auth=tg.initData;
-const headers={'Authorization':'tma '+auth,'Content-Type':'application/json'};
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+const headers=()=>({'Authorization':'tma '+(tg?.initData||''),'Content-Type':'application/json'});
 const $=id=>document.getElementById(id);
-async function api(path,method='GET'){const r=await fetch(path,{method,headers});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
-function show(j){$('points').textContent=(j.points||0).toLocaleString();$('energy').textContent=j.energy??'—';$('energybar').style.width=((j.energy||0)/500*100)+'%'}
-async function refresh(){try{show(await api('/api/state'))}catch(e){$('message').textContent=e.message}}
-$('dog').onclick=async()=>{try{show(await api('/api/tap','POST'));$('message').textContent='Good dog! +1 point 🦴'}catch(e){$('message').textContent=e.message}};
-$('daily').onclick=async()=>{try{let j=await api('/api/daily','POST');show(j);$('message').textContent='Daily reward: +'+j.reward+' points!'}catch(e){$('message').textContent=e.message}};
-$('shop').onclick=()=>tg.openTelegramLink('https://t.me/'+(location.hostname? '': '')); // Use /shop in bot chat for Stars invoices.
-$('shop').onclick=()=>{$('message').textContent='Open the bot chat and send /shop to buy with Telegram Stars.'};
-$('leaders').onclick=async()=>{try{let j=await api('/api/leaderboard');$('message').innerHTML='<b>🏆 TOP DOGS</b><br>'+j.leaders.map((x,i)=>(i+1)+'. '+x.username+' — '+x.points+' pts').join('<br>')}catch(e){$('message').textContent=e.message}};
-refresh();
-</script></body></html>
+function note(s){$('notice').textContent=s;}
+async function api(path,method='GET'){
+  const r=await fetch(path,{method,headers:headers()});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Request failed');
+  return d;
+}
+async function refresh(){
+  try{const d=await api('/api/state');$('points').textContent=d.points.toLocaleString();$('energy').textContent=d.energy;}
+  catch(e){$('points').textContent='—';$('energy').textContent='—';note('Please open this game from the Telegram bot.');}
+}
+async function tap(){
+  try{await api('/api/tap','POST');await refresh();}catch(e){note(e.message);}
+}
+$('tap').onclick=tap;$('dog').onclick=tap;
+$('daily').onclick=async()=>{try{await api('/api/daily','POST');note('Daily reward claimed! +100 points');await refresh();}catch(e){note(e.message);}};
+async function loadLeaders(){
+ try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
+ catch(e){$('leaders').textContent='Leaderboard unavailable';}
+}
+function buy(pack){
+ const username=(window.DOG_BOT_USERNAME||'').replace('@','');
+ if(!username){note('Set DOG_BOT_USERNAME in index.html or contact admin.');return;}
+ const url='https://t.me/'+username+'?start=shop_'+pack;
+ if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');
+}
+refresh();loadLeaders();setInterval(refresh,10000);
+</script>
+</body></html>
