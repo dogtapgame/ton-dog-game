@@ -139,9 +139,11 @@ async def addpoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception:
         await update.message.reply_text("Usage: /addpoints USER_ID AMOUNT (1 to 1,000,000)")
 
+
 def main():
     init_db()
     app = Application.builder().token(TOKEN).build()
+
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("play", play))
     app.add_handler(CommandHandler("myid", myid))
@@ -155,9 +157,10 @@ def main():
     app.add_handler(CallbackQueryHandler(buy_callback, pattern=r"^buy:"))
     app.add_handler(PreCheckoutQueryHandler(precheckout))
     app.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
-    app.run_polling()
+
+    logging.info("TON DOG BOT starting...")
+    app.run_polling(drop_pending_updates=True)
+
 
 if __name__ == "__main__":
-    import asyncio
-    asyncio.set_event_loop(asyncio.new_event_loop())
     main()
