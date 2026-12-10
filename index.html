@@ -425,10 +425,7 @@ $('leaders').textContent='Leaderboard unavailable';
 }
 
 function buy(pack){
-const username=(window.DOG_BOT_USERNAME||'').replace('@','');
-if(!username){
-note('Set DOG_BOT_USERNAME in index.html or contact admin.');
-return;
+const username='TonDogTapGameBot';
 }
 const url='https://t.me/'+username+'?start=shop_'+pack;
 if(tg?.openTelegramLink)tg.openTelegramLink(url);
