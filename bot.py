@@ -40,11 +40,11 @@ async def setup_commands(app):
     await app.bot.set_my_commands([
         BotCommand("start", "Start the game"),
         BotCommand("play", "Open the game"),
-        BotCommand("shop", "Buy point packages"),
-        BotCommand("leaderboard", "Top players"),
+        BotCommand("shop", "Browse game packages"),
+        BotCommand("leaderboard", "View the global leaderboard"),
         BotCommand("myid", "Show your Telegram ID"),
-        BotCommand("terms", "Game terms"),
-        BotCommand("paysupport", "Payment support"),
+        BotCommand("terms", "Read game terms"),
+        BotCommand("paysupport", "Get payment support"),
     ])
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -76,7 +76,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         keyboard.append([InlineKeyboardButton("🐶 PLAY DOG GAME", web_app=WebAppInfo(url=WEBAPP_URL))])
     keyboard.append([InlineKeyboardButton("🛒 SHOP", callback_data="open_shop")])
     await update.message.reply_text(
-        f"Welcome to TON DOG GAME!\nYour points: {p['points']}\nTap, earn, and climb the leaderboard.",
+        f"🐶 Welcome to TON DOG GAME!\n\nJoin players around the world. Tap your dog, earn Dog Points, collect exclusive skins, and climb the global leaderboard.\n\n💰 Your balance: {p['points']}\nUse /play to open the game, /shop to browse packages, and /leaderboard to see the top players.",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
