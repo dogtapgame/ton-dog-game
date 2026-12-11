@@ -482,3 +482,64 @@ def record_mystery_box_payment(charge_id, uid, stars=100, points=1000, energy=25
         """, (int(points), int(max_energy), int(energy), int(uid)))
         return True
 
+def refresh_player_energy(uid, now, regen_seconds=30, max_energy=5000):
+    """Apply energy regeneration under a row lock so concurrent requests cannot overwrite taps."""
+    with db() as c:
+        row = c.execute(
+            "SELECT * FROM players WHERE user_id=%s FOR UPDATE", (int(uid),)
+        ).fetchone()
+        if not row:
+            return None
+        energy = int(row["energy"])
+        last_energy = float(row["last_energy"])
+        if energy >= int(max_energy):
+            energy = int(max_energy)
+            last_energy = float(now)
+        else:
+            elapsed = max(0, int((float(now) - last_energy) / int(regen_seconds)))
+            energy = min(int(max_energy), energy + elapsed)
+            last_energy += elapsed * int(regen_seconds)
+        c.execute(
+            "UPDATE players SET energy=%s, last_energy=%s WHERE user_id=%s",
+            (energy, last_energy, int(uid))
+        )
+        updated = c.execute(
+            "SELECT * FROM players WHERE user_id=%s", (int(uid),)
+        ).fetchone()
+        return dict(updated)
+
+
+def tap_player(uid, now, regen_seconds=30, max_energy=5000):
+    """Regenerate and consume one energy while atomically crediting one point and one tap."""
+    with db() as c:
+        row = c.execute(
+            "SELECT * FROM players WHERE user_id=%s FOR UPDATE", (int(uid),)
+        ).fetchone()
+        if not row:
+            return None
+        energy = int(row["energy"])
+        last_energy = float(row["last_energy"])
+        if energy >= int(max_energy):
+            energy = int(max_energy)
+            last_energy = float(now)
+        else:
+            elapsed = max(0, int((float(now) - last_energy) / int(regen_seconds)))
+            energy = min(int(max_energy), energy + elapsed)
+            last_energy += elapsed * int(regen_seconds)
+        if energy <= 0:
+            c.execute(
+                "UPDATE players SET energy=%s, last_energy=%s WHERE user_id=%s",
+                (energy, last_energy, int(uid))
+            )
+            return None
+        energy -= 1
+        c.execute("""
+            UPDATE players
+            SET energy=%s, last_energy=%s, points=points+1, taps=taps+1
+            WHERE user_id=%s
+        """, (energy, last_energy, int(uid)))
+        updated = c.execute(
+            "SELECT * FROM players WHERE user_id=%s", (int(uid),)
+        ).fetchone()
+        return dict(updated)
+
