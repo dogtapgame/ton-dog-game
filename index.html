@@ -40,7 +40,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
-<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
+
+<section class="panel"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
+ <div class="skin-note">100 Stars per box. Every successful purchase gives a guaranteed digital reward: +1,000 Dog Points and +250 Energy. No cash prize or withdrawable reward is included.</div>
+ <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b>Premium Surprise Box</b><small>+1,000 points · +250 energy</small></div><button class="buy" onclick="buyMysteryBox()">100 ⭐ OPEN</button></div>
+ <div class="notice" id="boxNotice" aria-live="polite"></div>
+</section>
+\n<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
  <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
  <div id="missions" class="shopgrid">Loading missions...</div>
 </section>
@@ -189,7 +195,17 @@ async function buyEnergy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open energy checkout.');}
 }
-async function buy(pack){
+
+async function buyMysteryBox(){
+ try{
+  if(!tg?.initData){note('Please open this game from the Telegram bot first.');return;}
+  note('Opening 100 Stars checkout...');
+  const d=await api('/api/box-link');
+  if(!d.url)throw new Error('Could not create Mystery Box checkout');
+  if(tg.openTelegramLink)tg.openTelegramLink(d.url);else window.location.href=d.url;
+ }catch(e){note(e.message||'Unable to open Mystery Box checkout.');}
+}
+\nasync function buy(pack){
  try{
   if(!tg?.initData){note('Please open this game from the Telegram bot first.');return;}
   note('Opening secure Telegram Stars checkout...');
