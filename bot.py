@@ -164,6 +164,10 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not item or q.currency != "XTR" or q.total_amount != item["stars"]:
             await q.answer(ok=False, error_message="Invalid energy package. Please reopen the game shop.")
             return
+        buyer = player(q.from_user.id, q.from_user.username)
+        if int(buyer["energy"]) + item["energy"] > 2000:
+            await q.answer(ok=False, error_message="Use some energy first so the full boost will fit.")
+            return
         await q.answer(ok=True)
         return
     if payload.startswith("dogskin:"):
