@@ -114,5 +114,5 @@ async function buy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
-refresh();loadLeaders();loadSkins();setInterval(refresh,10000);
+refresh();loadLeaders();loadSkins();setInterval(refresh,10000);setInterval(loadSkins,15000);
 </script></body></html>
