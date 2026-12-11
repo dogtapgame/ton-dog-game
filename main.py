@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin
 from bot import main as run_bot
 
-MAX_ENERGY = 2000
+MAX_ENERGY = 5000
 REGEN_SECONDS = 300
 DAILY_REWARD = 100
 SKINS = {
@@ -108,7 +108,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(401, {"error": "Open inside Telegram"})
             from urllib.parse import parse_qs
             key = parse_qs(urlparse(self.path).query).get("pack", [""])[0]
-            packages = {"e50": 100, "e99": 200, "e199": 350, "e499": 700, "e999": 1500}
+            packages = {"e50": 100, "e99": 500, "e199": 1500, "e499": 2000, "e999": 5000}
             username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
             if key not in packages:
                 return self.send_json(400, {"error": "Invalid energy package"})
