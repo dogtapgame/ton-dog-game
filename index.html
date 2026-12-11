@@ -17,7 +17,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 .tapbtn{width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;cursor:pointer}.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smallbtn{border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;background:linear-gradient(180deg,#1b4b78,#123357);color:#eaf6ff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #06172a;cursor:pointer}.smallbtn.gold{background:linear-gradient(180deg,#ffe49a,#f5b832);color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414}
 .notice{min-height:18px;color:#ffe49a;font-size:11px;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}.section-title h2{font-size:16px;letter-spacing:.5px;margin:0;font-weight:1000}.tag{font-size:9px;color:#b9ddff;border:1px solid #477ba4;border-radius:20px;padding:5px 8px;font-weight:900;letter-spacing:1px}.shopgrid{display:grid;gap:10px}.pack{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #376b98;box-shadow:inset 0 1px 0 #ffffff12}.pack-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#ffe9a9,#d99525);box-shadow:0 4px 0 #87530f;flex-shrink:0}.pack-info{flex:1;min-width:0}.pack-info b{display:block;font-size:13px}.pack-info small{color:#b5cce3;font-size:10px}.buy{border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:11px;box-shadow:0 3px 0 #95600f;cursor:pointer}
 .skin-grid{display:grid;gap:10px}.skin-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #4a79a0}.skin-preview{width:58px;height:58px;display:grid;place-items:center;border-radius:15px;background:radial-gradient(circle at 35% 25%,#fff8,#ffffff12 55%,#0003);font-size:35px;filter:drop-shadow(0 5px 4px #0008);flex-shrink:0}.skin-info{flex:1;min-width:0}.skin-info b{display:block;font-size:13px}.skin-info small{font-size:10px;color:#b5cce3}.skin-action{min-width:76px;border:0;border-radius:11px;padding:10px 9px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:10px;box-shadow:0 3px 0 #95600f;cursor:pointer}.skin-action.owned{background:linear-gradient(180deg,#9eecc8,#43b987);color:#063d2b;box-shadow:0 3px 0 #176b4b}.skin-action.active{background:linear-gradient(180deg,#8bd5ff,#3698df);color:#052c4b;box-shadow:0 3px 0 #145b8d}.skin-note{font-size:10px;color:#a9c3df;line-height:1.5;margin:-4px 1px 10px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.login-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.login-day{padding:10px 4px;border-radius:12px;background:#0a2340;border:1px solid #376b98;text-align:center;font-size:10px;color:#c5d9ee}.login-day b{display:block;color:#ffd66b;font-size:12px;margin:4px 0}.login-day.active{border-color:#ffd66b;background:#60471955}.login-day.done{border-color:#45bd91;background:#104c3d88;color:#b9f7dc}.login-claim{width:100%;margin-top:8px}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
 </style>
 </head>
 <body><main class="wrap">
@@ -28,8 +28,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
  <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 5000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
  <button class="tapbtn" id="tap">🐾 TAP TO EARN</button>
- <div class="subrow"><button class="smallbtn gold" id="daily">🎁 DAILY REWARD +100</button><button class="smallbtn" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
+ <div class="subrow"><button class="smallbtn" style="grid-column:1/-1" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
  <div class="notice" id="notice" aria-live="polite"></div>
+</section>
+<section class="panel"><div class="section-title"><h2>🎁 7-DAY LOGIN REWARDS</h2><span class="tag">DAILY BONUS</span></div>
+ <div class="skin-note" id="loginStatus">Claim your reward every day. Miss a day and your streak restarts at Day 1. Philippine time (UTC+8).</div>
+ <div class="login-days" id="loginDays">Loading rewards...</div>
+ <button class="tapbtn login-claim" id="daily">🎁 CLAIM DAILY REWARD</button>
 </section>
 <section class="panel"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
@@ -92,7 +97,19 @@ async function tap(){
   try{await api('/api/tap','POST');await refresh();}catch(e){note(e.message);}
 }
 $('tap').onclick=tap;$('dog').onclick=tap;
-$('daily').onclick=async()=>{try{await api('/api/daily','POST');note('Daily reward claimed! +100 points');await refresh();}catch(e){note(e.message);}};
+async function loadDailyLogin(){
+ try{
+  const d=await api('/api/daily-status');
+  $('loginStatus').textContent=d.claimed?'Day '+d.day+' claimed! Come back tomorrow for Day '+(d.day===7?1:d.day+1)+'.':'Today is Day '+d.day+'. Claim '+Number(d.reward).toLocaleString()+' points!';
+  $('loginDays').innerHTML=d.rewards.map((reward,i)=>{
+   const day=i+1, done=d.claimed?day<=d.day:day<d.day, active=day===d.day&&!d.claimed;
+   return '<div class="login-day '+(done?'done':(active?'active':''))+'">'+(done?'✓ ':'')+'DAY '+day+'<b>'+Number(reward).toLocaleString()+'</b>PTS</div>';
+  }).join('');
+  $('daily').disabled=d.claimed;
+  $('daily').textContent=d.claimed?'✅ CLAIMED TODAY':'🎁 CLAIM +'+Number(d.reward).toLocaleString()+' POINTS';
+ }catch(e){$('loginStatus').textContent=e.message||'Daily rewards unavailable';}
+}
+$('daily').onclick=async()=>{try{const d=await api('/api/daily','POST');note('Day '+d.day+' claimed! +'+Number(d.reward).toLocaleString()+' DOG POINTS');await Promise.all([refresh(),loadDailyLogin()]);}catch(e){note(e.message);await loadDailyLogin();}};
 const skinVisuals={shiba:'🐶',golden:'🐕‍🦺',husky:'🐺',samoyed:'🐩',dragon:'🐉'};
 async function loadSkins(){
  try{
@@ -182,5 +199,5 @@ async function buy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
-refresh();loadLeaders();loadSkins();loadMissions();loadReferral();setInterval(refresh,10000);setInterval(loadSkins,15000);setInterval(loadMissions,15000);
+refresh();loadLeaders();loadSkins();loadMissions();loadReferral();loadDailyLogin();setInterval(refresh,10000);setInterval(loadSkins,15000);setInterval(loadMissions,15000);
 </script></body></html>
