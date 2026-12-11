@@ -62,6 +62,15 @@ def init_db():
         )
         """)
         c.execute("""
+        CREATE TABLE IF NOT EXISTS referrals (
+            referred_id BIGINT PRIMARY KEY,
+            inviter_id BIGINT NOT NULL,
+            qualified BOOLEAN NOT NULL DEFAULT FALSE,
+            created_at TEXT NOT NULL
+        )
+        """)
+
+        c.execute("""
         CREATE TABLE IF NOT EXISTS mission_progress (
             user_id BIGINT NOT NULL,
             mission_date TEXT NOT NULL,
@@ -339,3 +348,44 @@ def buy_points_energy(uid, points_cost=500, energy_amount=500, max_energy=5000):
             WHERE user_id=%s AND points >= %s AND energy + %s <= %s
         """, (points_cost, energy_amount, uid, points_cost, energy_amount, max_energy))
         return cur.rowcount == 1
+
+
+def register_referral(inviter_id, referred_id):
+    """Attach a new referral once; self-referrals and duplicate claims are rejected."""
+    if int(inviter_id) == int(referred_id):
+        return False
+    with db() as c:
+        cur = c.execute("""
+            INSERT INTO referrals(inviter_id, referred_id, qualified, created_at)
+            VALUES(%s,%s,FALSE,%s)
+            ON CONFLICT (referred_id) DO NOTHING
+        """, (int(inviter_id), int(referred_id), datetime.now(timezone.utc).isoformat()))
+        return cur.rowcount == 1
+
+
+def qualify_referral(referred_id, tap_total):
+    """Pay rewards once when the referred player reaches 100 lifetime taps."""
+    if int(tap_total) < 100:
+        return False
+    with db() as c:
+        row = c.execute("""
+            SELECT inviter_id FROM referrals
+            WHERE referred_id=%s AND qualified=FALSE
+            FOR UPDATE
+        """, (int(referred_id),)).fetchone()
+        if not row:
+            return False
+        c.execute("UPDATE referrals SET qualified=TRUE WHERE referred_id=%s", (int(referred_id),))
+        c.execute("UPDATE players SET points=points+1000 WHERE user_id=%s", (int(row["inviter_id"]),))
+        c.execute("UPDATE players SET points=points+500 WHERE user_id=%s", (int(referred_id),))
+        return True
+
+
+def referral_stats(uid):
+    with db() as c:
+        row = c.execute("""
+            SELECT COUNT(*) AS total,
+                   COUNT(*) FILTER (WHERE qualified=TRUE) AS qualified
+            FROM referrals WHERE inviter_id=%s
+        """, (int(uid),)).fetchone()
+        return {"total": int(row["total"]), "qualified": int(row["qualified"])}
