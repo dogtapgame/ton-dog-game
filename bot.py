@@ -224,7 +224,7 @@ async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE)
             payment.total_amount, points=7000, energy=500
         )
         if fresh:
-            await update.message.reply_text("🎁 Mystery Box opened! +1,000 Dog Points and +250 Energy added.")
+            await update.message.reply_text("🎁 Mystery Box opened! +7,000 Dog Points and +500 Energy added (Energy is capped at 5,000).")
         else:
             await update.message.reply_text("✅ This Mystery Box purchase was already credited.")
         return
