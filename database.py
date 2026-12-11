@@ -31,12 +31,16 @@ def init_db():
             user_id BIGINT PRIMARY KEY,
             username TEXT,
             points BIGINT NOT NULL DEFAULT 0,
+            daily_points BIGINT NOT NULL DEFAULT 0,
+            daily_points_date TEXT,
             energy INTEGER NOT NULL DEFAULT 500,
             last_energy DOUBLE PRECISION NOT NULL DEFAULT 0,
             last_daily TEXT,
             taps BIGINT NOT NULL DEFAULT 0
         )
         """)
+        c.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS daily_points BIGINT NOT NULL DEFAULT 0")
+        c.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS daily_points_date TEXT")
 
         c.execute("""
         CREATE TABLE IF NOT EXISTS payments (
@@ -182,8 +186,10 @@ def update_player(uid, **fields):
 def add_points(uid, amount):
     with db() as c:
         c.execute(
-            "UPDATE players SET points=points+%s WHERE user_id=%s",
-            (int(amount), uid)
+            """UPDATE players SET points=points+%s,
+               daily_points=CASE WHEN daily_points_date=%s THEN daily_points+%s ELSE %s END,
+               daily_points_date=%s WHERE user_id=%s""",
+            (int(amount), datetime.now(timezone.utc).date().isoformat(), int(amount), int(amount), datetime.now(timezone.utc).date().isoformat(), uid)
         )
 
 
@@ -256,13 +262,15 @@ def equip_owned_skin(uid, skin_key):
 
 
 def top_players(limit=10):
+    today = datetime.now(timezone.utc).date().isoformat()
     with db() as c:
         rows = c.execute("""
-            SELECT user_id,username,points,taps
+            SELECT user_id,username,daily_points AS points,taps
             FROM players
-            ORDER BY points DESC
+            WHERE daily_points_date=%s AND daily_points>0
+            ORDER BY daily_points DESC
             LIMIT %s
-        """, (int(limit),)).fetchall()
+        """, (today, int(limit))).fetchall()
 
         return [dict(r) for r in rows]
 
@@ -344,7 +352,10 @@ def claim_daily_mission(uid, mission_key):
             UPDATE mission_progress SET claimed=TRUE
             WHERE user_id=%s AND mission_date=%s AND mission_key=%s
         """, (uid, today, mission_key))
-        c.execute("UPDATE players SET points=points+%s WHERE user_id=%s", (reward, uid))
+        today = datetime.now(timezone.utc).date().isoformat()
+        c.execute("""UPDATE players SET points=points+%s,
+            daily_points=CASE WHEN daily_points_date=%s THEN daily_points+%s ELSE %s END,
+            daily_points_date=%s WHERE user_id=%s""", (reward, today, reward, reward, today, uid))
     return reward
 
 
@@ -384,8 +395,13 @@ def qualify_referral(referred_id, tap_total):
         if not row:
             return False
         c.execute("UPDATE referrals SET qualified=TRUE WHERE referred_id=%s", (int(referred_id),))
-        c.execute("UPDATE players SET points=points+1000 WHERE user_id=%s", (int(row["inviter_id"]),))
-        c.execute("UPDATE players SET points=points+500 WHERE user_id=%s", (int(referred_id),))
+        today = datetime.now(timezone.utc).date().isoformat()
+        c.execute("""UPDATE players SET points=points+1000,
+            daily_points=CASE WHEN daily_points_date=%s THEN daily_points+1000 ELSE 1000 END,
+            daily_points_date=%s WHERE user_id=%s""", (today, today, int(row["inviter_id"])))
+        c.execute("""UPDATE players SET points=points+500,
+            daily_points=CASE WHEN daily_points_date=%s THEN daily_points+500 ELSE 500 END,
+            daily_points_date=%s WHERE user_id=%s""", (today, today, int(referred_id)))
         return True
 
 
@@ -455,10 +471,10 @@ def claim_daily_login(uid):
             UPDATE daily_login SET last_claim_date=%s, streak_day=%s
             WHERE user_id=%s
         """, (today_s, day, int(uid)))
-        c.execute(
-            "UPDATE players SET points=points+%s WHERE user_id=%s",
-            (reward, int(uid))
-        )
+        c.execute("""UPDATE players SET points=points+%s,
+            daily_points=CASE WHEN daily_points_date=%s THEN daily_points+%s ELSE %s END,
+            daily_points_date=%s WHERE user_id=%s""",
+            (reward, today_s, reward, reward, today_s, int(uid)))
     return {"ok": True, "day": day, "reward": reward}
 
 def record_mystery_box_payment(charge_id, uid, stars=100, points=1000, energy=250, max_energy=5000):
@@ -477,9 +493,12 @@ def record_mystery_box_payment(charge_id, uid, stars=100, points=1000, energy=25
             return False
         c.execute("""
             UPDATE players
-            SET points=points+%s, energy=LEAST(%s, energy+%s)
+            SET points=points+%s,
+                daily_points=CASE WHEN daily_points_date=%s THEN daily_points+%s ELSE %s END,
+                daily_points_date=%s,
+                energy=LEAST(%s, energy+%s)
             WHERE user_id=%s
-        """, (int(points), int(max_energy), int(energy), int(uid)))
+        """, (int(points), datetime.now(timezone.utc).date().isoformat(), int(points), int(points), datetime.now(timezone.utc).date().isoformat(), int(max_energy), int(energy), int(uid)))
         return True
 
 def refresh_player_energy(uid, now, regen_seconds=30, max_energy=5000):
@@ -535,9 +554,11 @@ def tap_player(uid, now, regen_seconds=30, max_energy=5000):
         energy -= 1
         c.execute("""
             UPDATE players
-            SET energy=%s, last_energy=%s, points=points+1, taps=taps+1
+            SET energy=%s, last_energy=%s, points=points+1,
+                daily_points=CASE WHEN daily_points_date=%s THEN daily_points+1 ELSE 1 END,
+                daily_points_date=%s, taps=taps+1
             WHERE user_id=%s
-        """, (energy, last_energy, int(uid)))
+        """, (energy, last_energy, datetime.now(timezone.utc).date().isoformat(), datetime.now(timezone.utc).date().isoformat(), int(uid)))
         updated = c.execute(
             "SELECT * FROM players WHERE user_id=%s", (int(uid),)
         ).fetchone()
