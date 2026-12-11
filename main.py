@@ -1,7 +1,7 @@
 import os, json, time, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin
+from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy
 from bot import main as run_bot
 
 MAX_ENERGY = 5000
@@ -143,6 +143,10 @@ class Handler(SimpleHTTPRequestHandler):
             if key in owned:
                 return self.send_json(400, {"error": "You already own this skin"})
             return self.send_json(200, {"url": f"https://t.me/{username}?start=skin_{key}"})
+        if path == "/api/missions":
+            p = self.auth_player()
+            if not p: return self.send_json(401, {"error": "Open inside Telegram"})
+            return self.send_json(200, {"missions": daily_missions(int(p["user_id"]))})
         if path == "/api/leaderboard":
             return self.send_json(200, {"players": top_players(10)})
         if path == "/tonconnect-manifest.json":
@@ -180,7 +184,31 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(400, {"error": "No energy"})
             update_player(uid, energy=int(p["energy"])-1, points=int(p["points"])+1,
                           taps=int(p["taps"])+1)
+            increment_daily_missions(uid, 1)
             return self.send_json(200, {"ok": True})
+        if path == "/api/mission-claim":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                key = str(payload.get("mission", ""))
+            except Exception:
+                return self.send_json(400, {"error": "Invalid request"})
+            result = claim_daily_mission(uid, key)
+            if result == "invalid": return self.send_json(400, {"error": "Invalid mission"})
+            if result == "incomplete": return self.send_json(400, {"error": "Mission not completed yet"})
+            if result == "claimed": return self.send_json(400, {"error": "Mission reward already claimed"})
+            return self.send_json(200, {"ok": True, "reward": result})
+        if path == "/api/points-shop":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                item = str(payload.get("item", ""))
+            except Exception:
+                return self.send_json(400, {"error": "Invalid request"})
+            if item != "energy500": return self.send_json(400, {"error": "Invalid shop item"})
+            if not buy_points_energy(uid, 500, 500, MAX_ENERGY):
+                return self.send_json(400, {"error": "Need 500 points and enough room for 500 energy."})
+            return self.send_json(200, {"ok": True, "points_spent": 500, "energy_added": 500})
         if path == "/api/daily":
             from datetime import datetime, timezone
             today = datetime.now(timezone.utc).date().isoformat()
