@@ -46,7 +46,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b>Premium Surprise Box</b><small>+1,000 points · +250 energy</small></div><button class="buy" onclick="buyMysteryBox()">100 ⭐ OPEN</button></div>
  <div class="notice" id="boxNotice" aria-live="polite"></div>
 </section>
-\n<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
+
+<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
  <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
  <div id="missions" class="shopgrid">Loading missions...</div>
 </section>
@@ -205,7 +206,8 @@ async function buyMysteryBox(){
   if(tg.openTelegramLink)tg.openTelegramLink(d.url);else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open Mystery Box checkout.');}
 }
-\nasync function buy(pack){
+
+async function buy(pack){
  try{
   if(!tg?.initData){note('Please open this game from the Telegram bot first.');return;}
   note('Opening secure Telegram Stars checkout...');
