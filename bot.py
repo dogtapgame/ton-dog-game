@@ -19,7 +19,8 @@ PACKAGES = {
     "starter": {"title": "Puppy Pack", "stars": 50, "points": 1000},
     "pro": {"title": "Good Boy Pack", "stars": 150, "points": 3500},
     "mega": {"title": "Legendary Dog Pack", "stars": 400, "points": 10000},
-},
+}
+
 SKINS = {
     "shiba": {"title": "Shiba Inu Skin", "stars": 500, "description": "Permanent Shiba Inu dog skin"},
     "golden": {"title": "Golden Dog Skin", "stars": 1000, "description": "Permanent Golden Dog skin"},
