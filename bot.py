@@ -5,7 +5,7 @@ from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler, PreCheckoutQueryHandler,
     MessageHandler, ContextTypes, filters
 )
-from database import init_db, player, add_points, record_payment, record_skin_payment, top_players
+from database import init_db, player, add_points, record_payment, record_skin_payment, record_energy_payment, top_players
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -19,6 +19,14 @@ PACKAGES = {
     "starter": {"title": "Puppy Pack", "stars": 50, "points": 1000},
     "pro": {"title": "Good Boy Pack", "stars": 150, "points": 3500},
     "mega": {"title": "Legendary Dog Pack", "stars": 400, "points": 10000},
+}
+
+ENERGY_PACKAGES = {
+    "e50": {"title": "Energy Boost", "stars": 50, "energy": 100},
+    "e99": {"title": "Super Energy Boost", "stars": 99, "energy": 200},
+    "e199": {"title": "Mega Energy Boost", "stars": 199, "energy": 350},
+    "e499": {"title": "Ultra Energy Boost", "stars": 499, "energy": 700},
+    "e999": {"title": "Legendary Energy Boost", "stars": 999, "energy": 1500},
 }
 
 SKINS = {
@@ -45,6 +53,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if context.args and context.args[0].startswith("shop_"):
         key = context.args[0][5:]
         await send_invoice(update, context, key)
+        return
+    if context.args and context.args[0].startswith("energy_"):
+        key = context.args[0][7:]
+        await send_energy_invoice(update, context, key)
         return
     if context.args and context.args[0].startswith("skin_"):
         key = context.args[0][5:]
@@ -99,6 +111,24 @@ async def send_invoice(update, context, key):
         prices=[LabeledPrice(pack["title"], pack["stars"])],
     )
 
+async def send_energy_invoice(update, context, key):
+    pack = ENERGY_PACKAGES.get(key)
+    if not pack:
+        msg = update.effective_message
+        if msg:
+            await msg.reply_text("Energy package not found. Please reopen the game shop.")
+        return
+    await context.bot.send_invoice(
+        chat_id=update.effective_chat.id,
+        title=pack["title"],
+        description=f"+{pack['energy']:,} game energy",
+        payload=f"dogenergy:{key}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(pack["title"], pack["stars"])],
+    )
+
+
 async def send_skin_invoice(update, context, key):
     skin = SKINS.get(key)
     if not skin:
@@ -128,6 +158,14 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.pre_checkout_query
     payload = q.invoice_payload or ""
+    if payload.startswith("dogenergy:"):
+        key = payload.removeprefix("dogenergy:")
+        item = ENERGY_PACKAGES.get(key)
+        if not item or q.currency != "XTR" or q.total_amount != item["stars"]:
+            await q.answer(ok=False, error_message="Invalid energy package. Please reopen the game shop.")
+            return
+        await q.answer(ok=True)
+        return
     if payload.startswith("dogskin:"):
         key = payload.removeprefix("dogskin:")
         item = SKINS.get(key)
@@ -146,6 +184,21 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
     payment = update.message.successful_payment
     payload = payment.invoice_payload or ""
+    if payload.startswith("dogenergy:"):
+        key = payload.removeprefix("dogenergy:")
+        pack = ENERGY_PACKAGES.get(key)
+        if not pack or payment.currency != "XTR" or payment.total_amount != pack["stars"]:
+            await update.message.reply_text("Payment received, but this energy purchase needs admin review.")
+            return
+        fresh = record_energy_payment(
+            payment.telegram_payment_charge_id, update.effective_user.id,
+            key, payment.total_amount, pack["energy"]
+        )
+        await update.message.reply_text(
+            f"✅ Payment confirmed! +{pack['energy']:,} energy added."
+            if fresh else "✅ This energy payment was already credited."
+        )
+        return
     if payload.startswith("dogskin:"):
         key = payload.removeprefix("dogskin:")
         skin = SKINS.get(key)
