@@ -26,7 +26,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 <section class="panel" aria-label="Game balance and tapping">
  <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
- <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 2000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
+ <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 5000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
  <button class="tapbtn" id="tap">🐾 TAP TO EARN</button>
  <div class="subrow"><button class="smallbtn gold" id="daily">🎁 DAILY REWARD +100</button><button class="smallbtn" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
  <div class="notice" id="notice" aria-live="polite"></div>
@@ -40,10 +40,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="skin-note">Need more energy? Choose a pack and pay securely with Telegram Stars.</div>
  <div class="shopgrid">
   <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Energy Boost</b><small>+100 energy · 50 ⭐</small></div><button class="buy" onclick="buyEnergy('e50')">BUY</button></div>
-  <div class="pack"><div class="pack-icon">🔋</div><div class="pack-info"><b>Super Energy</b><small>+200 energy · 99 ⭐</small></div><button class="buy" onclick="buyEnergy('e99')">BUY</button></div>
-  <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Mega Energy</b><small>+350 energy · 199 ⭐</small></div><button class="buy" onclick="buyEnergy('e199')">BUY</button></div>
-  <div class="pack"><div class="pack-icon">🚀</div><div class="pack-info"><b>Ultra Energy</b><small>+700 energy · 499 ⭐</small></div><button class="buy" onclick="buyEnergy('e499')">BUY</button></div>
-  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Energy</b><small>+1,500 energy · 999 ⭐</small></div><button class="buy" onclick="buyEnergy('e999')">BUY</button></div>
+  <div class="pack"><div class="pack-icon">🔋</div><div class="pack-info"><b>Super Energy</b><small>+500 energy · 99 ⭐</small></div><button class="buy" onclick="buyEnergy('e99')">BUY</button></div>
+  <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Mega Energy</b><small>+1,500 energy · 199 ⭐</small></div><button class="buy" onclick="buyEnergy('e199')">BUY</button></div>
+  <div class="pack"><div class="pack-icon">🚀</div><div class="pack-info"><b>Ultra Energy</b><small>+2,000 energy · 499 ⭐</small></div><button class="buy" onclick="buyEnergy('e499')">BUY</button></div>
+  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Energy</b><small>+5,000 energy · 999 ⭐</small></div><button class="buy" onclick="buyEnergy('e999')">BUY</button></div>
  </div></section>
 <section class="panel"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
  <div class="skin-note">Buy with Telegram Stars. Purchased skins stay in your account. Tap EQUIP to use one, or choose Original Dog to switch back.</div>
@@ -74,7 +74,7 @@ async function refresh(){
     const d=await api('/api/state');
     $('points').textContent=Number(d.points).toLocaleString();
     $('energy').textContent=d.energy;
-    $('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/2000*100))+'%';
+    $('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/5000*100))+'%';
     regenCountdown=Number(d.regen_in||0);
     updateEnergyTimer();
   }
@@ -82,7 +82,7 @@ async function refresh(){
 }
 function updateEnergyTimer(){
   const energy=Number($('energy').textContent);
-  if(!Number.isFinite(energy)||energy>=2000){$('energyTimer').textContent='FULL';return;}
+  if(!Number.isFinite(energy)||energy>=5000){$('energyTimer').textContent='FULL';return;}
   const mins=Math.floor(regenCountdown/60);
   const secs=regenCountdown%60;
   $('energyTimer').textContent=mins+':'+String(secs).padStart(2,'0');
