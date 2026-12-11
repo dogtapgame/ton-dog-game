@@ -74,7 +74,7 @@ async function refresh(){
     const d=await api('/api/state');
     $('points').textContent=Number(d.points).toLocaleString();
     $('energy').textContent=d.energy;
-    $('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/500*100))+'%';
+    $('energybar').style.width=Math.max(0,Math.min(100,Number(d.energy)/2000*100))+'%';
     regenCountdown=Number(d.regen_in||0);
     updateEnergyTimer();
   }
