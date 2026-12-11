@@ -240,7 +240,7 @@ def top_players(limit=10):
         return [dict(r) for r in rows]
 
 
-def record_energy_payment(charge_id, uid, package, stars, amount, max_energy=500):
+def record_energy_payment(charge_id, uid, package, stars, amount, max_energy=2000):
     """Record a Telegram Stars energy purchase and credit it exactly once."""
     with db() as c:
         cur = c.execute("""
