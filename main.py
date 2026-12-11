@@ -73,6 +73,19 @@ class Handler(SimpleHTTPRequestHandler):
             p = self.auth_player()
             if not p: return self.send_json(401, {"error": "Open inside Telegram"})
             return self.send_json(200, {"points": p["points"], "energy": p["energy"], "taps": p["taps"]})
+        if path == "/api/shop-link":
+            p = self.auth_player()
+            if not p:
+                return self.send_json(401, {"error": "Open inside Telegram"})
+            from urllib.parse import parse_qs
+            key = parse_qs(urlparse(self.path).query).get("pack", [""])[0]
+            packages = {"starter", "pro", "mega"}
+            username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+            if key not in packages:
+                return self.send_json(400, {"error": "Invalid shop package"})
+            if not username:
+                return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
+            return self.send_json(200, {"url": f"https://t.me/{username}?start=shop_{key}"})
         if path == "/api/leaderboard":
             return self.send_json(200, {"players": top_players(10)})
         if path == "/tonconnect-manifest.json":
