@@ -8,7 +8,7 @@ MAX_ENERGY = 500
 REGEN_SECONDS = 3
 DAILY_REWARD = 100
 SKINS = {
-    "shiba": {"name": "Shiba Inu", "stars": 500},
+    "shiba": {"name": "Corgi Premium", "stars": 500},
     "golden": {"name": "Golden Dog", "stars": 1000},
     "husky": {"name": "Husky", "stars": 1500},
     "samoyed": {"name": "Samoyed", "stars": 2500},
