@@ -45,9 +45,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="skin-note" id="refLink" style="margin-top:10px;overflow-wrap:anywhere"></div>
 </section>
 <section class="panel"><div class="section-title"><h2>🪙 DOG POINTS SHOP</h2><span class="tag">SPEND POINTS</span></div>
- <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Energy Refill</b><small>+500 energy · 500 points</small></div><button class="buy" onclick="buyPointsItem('energy500')">REDEEM</button></div>
- <div class="skin-note" style="margin-top:10px">You must have at least 500 points and room for 500 energy.</div>
-</section>
+  <div class="shopgrid">
+   <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Energy Refill</b><small>500 points · 500 + 200 bonus = 700 energy</small></div><button class="buy" onclick="buyPointsItem('energy500')">REDEEM</button></div>
+   <div class="pack"><div class="pack-icon">🔋</div><div class="pack-info"><b>Super Refill</b><small>1,000 points · 1,000 + 500 bonus = 1,500 energy</small></div><button class="buy" onclick="buyPointsItem('energy1000')">REDEEM</button></div>
+   <div class="pack"><div class="pack-icon">🚀</div><div class="pack-info"><b>Legendary Refill</b><small>3,000 points · 3,000 + 2,000 bonus = 5,000 energy</small></div><button class="buy" onclick="buyPointsItem('energy3000')">REDEEM</button></div>
+  </div>
+  <div class="skin-note" style="margin-top:10px">Make sure you have enough free energy capacity before redeeming.</div>
+ 
 <section class="panel"><div class="section-title"><h2>⚡ BUY ENERGY</h2><span class="tag">INSTANT BOOST</span></div>
  <div class="skin-note">Need more energy? Choose a pack and pay securely with Telegram Stars.</div>
  <div class="shopgrid">
@@ -167,7 +171,7 @@ async function claimMission(key){
  catch(e){note(e.message);}
 }
 async function buyPointsItem(item){
- try{const d=await api('/api/points-shop','POST',{item});note('Redeemed! -'+d.points_spent+' points, +'+d.energy_added+' energy.');await refresh();}
+ try{const d=await api('/api/points-shop','POST',{item});note('Redeemed! -'+d.points_spent+' points, +'+d.energy_added+' energy (includes '+(d.bonus_energy||0)+' bonus).');await refresh();}
  catch(e){note(e.message);}
 }
 async function loadLeaders(){
