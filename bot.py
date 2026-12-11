@@ -23,10 +23,10 @@ PACKAGES = {
 
 ENERGY_PACKAGES = {
     "e50": {"title": "Energy Boost", "stars": 50, "energy": 100},
-    "e99": {"title": "Super Energy Boost", "stars": 99, "energy": 200},
-    "e199": {"title": "Mega Energy Boost", "stars": 199, "energy": 350},
-    "e499": {"title": "Ultra Energy Boost", "stars": 499, "energy": 700},
-    "e999": {"title": "Legendary Energy Boost", "stars": 999, "energy": 1500},
+    "e99": {"title": "Super Energy Boost", "stars": 99, "energy": 500},
+    "e199": {"title": "Mega Energy Boost", "stars": 199, "energy": 1500},
+    "e499": {"title": "Ultra Energy Boost", "stars": 499, "energy": 2000},
+    "e999": {"title": "Legendary Energy Boost", "stars": 999, "energy": 5000},
 }
 
 SKINS = {
@@ -165,7 +165,7 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await q.answer(ok=False, error_message="Invalid energy package. Please reopen the game shop.")
             return
         buyer = player(q.from_user.id, q.from_user.username)
-        if int(buyer["energy"]) + item["energy"] > 2000:
+        if int(buyer["energy"]) + item["energy"] > 5000:
             await q.answer(ok=False, error_message="Use some energy first so the full boost will fit.")
             return
         await q.answer(ok=True)
