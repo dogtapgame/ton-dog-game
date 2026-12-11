@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin
 from bot import main as run_bot
 
-MAX_ENERGY = 500
+MAX_ENERGY = 2000
 REGEN_SECONDS = 300
 DAILY_REWARD = 100
 SKINS = {
