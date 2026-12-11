@@ -211,23 +211,6 @@ class Handler(SimpleHTTPRequestHandler):
             if result == "incomplete": return self.send_json(400, {"error": "Mission not completed yet"})
             if result == "claimed": return self.send_json(400, {"error": "Mission reward already claimed"})
             return self.send_json(200, {"ok": True, "reward": result})
-        if path == "/api/points-shop":
-            try:
-                length = int(self.headers.get("Content-Length", "0"))
-                payload = json.loads(self.rfile.read(length) or b"{}")
-                item = str(payload.get("item", ""))
-            except Exception:
-                return self.send_json(400, {"error": "Invalid request"})
-            point_items = {
-                "energy500": {"cost": 500, "energy": 700, "bonus": 200},
-                "energy1000": {"cost": 1000, "energy": 1500, "bonus": 500},
-                "energy3000": {"cost": 3000, "energy": 5000, "bonus": 2000},
-            }
-            pack = point_items.get(item)
-            if not pack: return self.send_json(400, {"error": "Invalid shop item"})
-            if not buy_points_energy(uid, pack["cost"], pack["energy"], MAX_ENERGY):
-                return self.send_json(400, {"error": f"Need {pack['cost']} points and enough room for {pack['energy']} energy."})
-            return self.send_json(200, {"ok": True, "points_spent": pack["cost"], "energy_added": pack["energy"], "bonus_energy": pack["bonus"]})
         if path == "/api/daily":
             from datetime import datetime, timezone
             today = datetime.now(timezone.utc).date().isoformat()
