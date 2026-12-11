@@ -1,7 +1,7 @@
 import os, json, time, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy, referral_stats, qualify_referral, daily_login_status, claim_daily_login
+from database import init_db, db, player, update_player, add_points, tap_player, refresh_player_energy, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy, referral_stats, qualify_referral, daily_login_status, claim_daily_login
 from bot import main as run_bot
 
 MAX_ENERGY = 5000
@@ -55,18 +55,10 @@ class Handler(SimpleHTTPRequestHandler):
         user = telegram_user(auth[4:])
         if not user or "id" not in user:
             return None
-        p = player(int(user["id"]), user.get("username"))
-        now = time.time()
-        if int(p["energy"]) >= MAX_ENERGY:
-            energy = MAX_ENERGY
-            last_energy = now
-        else:
-            elapsed = max(0, int((now - float(p["last_energy"])) / REGEN_SECONDS))
-            energy = min(MAX_ENERGY, int(p["energy"]) + elapsed)
-            last_energy = float(p["last_energy"]) + elapsed * REGEN_SECONDS
-        update_player(int(user["id"]), energy=energy, last_energy=last_energy)
-        p = player(int(user["id"]), user.get("username"))
-        p["energy"] = energy
+        uid = int(user["id"])
+        player(uid, user.get("username"))
+        p = refresh_player_energy(uid, now=time.time(),
+                                  regen_seconds=REGEN_SECONDS, max_energy=MAX_ENERGY)
         return p
 
     def do_OPTIONS(self):
@@ -204,14 +196,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(403, {"error": "You do not own this skin"})
             return self.send_json(200, {"ok": True, "equipped": skin_key})
         if path == "/api/tap":
-            if int(p["energy"]) <= 0:
+            tapped = tap_player(uid, now=time.time(),
+                                regen_seconds=REGEN_SECONDS, max_energy=MAX_ENERGY)
+            if not tapped:
                 return self.send_json(400, {"error": "No energy"})
-            new_taps = int(p["taps"]) + 1
-            update_player(uid, energy=int(p["energy"])-1, points=int(p["points"])+1,
-                          taps=new_taps)
+            new_taps = int(tapped["taps"])
             increment_daily_missions(uid, 1)
             referral_paid = qualify_referral(uid, new_taps)
-            return self.send_json(200, {"ok": True, "referral_rewarded": referral_paid})
+            return self.send_json(200, {
+                "ok": True, "points": int(tapped["points"]),
+                "energy": int(tapped["energy"]), "taps": new_taps,
+                "referral_rewarded": referral_paid
+            })
         if path == "/api/mission-claim":
             try:
                 length = int(self.headers.get("Content-Length", "0"))
