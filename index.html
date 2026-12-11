@@ -193,7 +193,7 @@ async function buyPointsItem(item){
  catch(e){note(e.message);}
 }
 async function loadLeaders(){
- try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
+ try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
  catch(e){$('leaders').textContent='Leaderboard unavailable';}
 }
 async function buyEnergy(pack){
