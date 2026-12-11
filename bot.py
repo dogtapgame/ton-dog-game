@@ -5,7 +5,7 @@ from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler, PreCheckoutQueryHandler,
     MessageHandler, ContextTypes, filters
 )
-from database import init_db, player, add_points, record_payment, top_players
+from database import init_db, player, add_points, record_payment, record_skin_payment, top_players
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -19,6 +19,13 @@ PACKAGES = {
     "starter": {"title": "Puppy Pack", "stars": 50, "points": 1000},
     "pro": {"title": "Good Boy Pack", "stars": 150, "points": 3500},
     "mega": {"title": "Legendary Dog Pack", "stars": 400, "points": 10000},
+},
+SKINS = {
+    "shiba": {"title": "Shiba Inu Skin", "stars": 500, "description": "Permanent Shiba Inu dog skin"},
+    "golden": {"title": "Golden Dog Skin", "stars": 1000, "description": "Permanent Golden Dog skin"},
+    "husky": {"title": "Husky Skin", "stars": 1500, "description": "Permanent Husky dog skin"},
+    "samoyed": {"title": "Samoyed Skin", "stars": 2500, "description": "Permanent Samoyed dog skin"},
+    "dragon": {"title": "Legendary Dragon Dog", "stars": 5000, "description": "Permanent Legendary Dragon Dog skin"},
 }
 
 async def setup_commands(app):
@@ -37,6 +44,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if context.args and context.args[0].startswith("shop_"):
         key = context.args[0][5:]
         await send_invoice(update, context, key)
+        return
+    if context.args and context.args[0].startswith("skin_"):
+        key = context.args[0][5:]
+        await send_skin_invoice(update, context, key)
         return
     keyboard = []
     if WEBAPP_URL:
@@ -87,6 +98,24 @@ async def send_invoice(update, context, key):
         prices=[LabeledPrice(pack["title"], pack["stars"])],
     )
 
+async def send_skin_invoice(update, context, key):
+    skin = SKINS.get(key)
+    if not skin:
+        msg = update.effective_message
+        if msg:
+            await msg.reply_text("Dog skin not found. Please reopen the game shop.")
+        return
+    await context.bot.send_invoice(
+        chat_id=update.effective_chat.id,
+        title=skin["title"],
+        description=skin["description"],
+        payload=f"dogskin:{key}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(skin["title"], skin["stars"])],
+    )
+
+
 async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
@@ -98,6 +127,14 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.pre_checkout_query
     payload = q.invoice_payload or ""
+    if payload.startswith("dogskin:"):
+        key = payload.removeprefix("dogskin:")
+        item = SKINS.get(key)
+        if not item or q.currency != "XTR" or q.total_amount != item["stars"]:
+            await q.answer(ok=False, error_message="Invalid dog skin. Please reopen the game shop.")
+            return
+        await q.answer(ok=True)
+        return
     key = payload.removeprefix("dogpoints:")
     pack = PACKAGES.get(key)
     if not pack or q.currency != "XTR" or q.total_amount != pack["stars"]:
@@ -108,6 +145,19 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
     payment = update.message.successful_payment
     payload = payment.invoice_payload or ""
+    if payload.startswith("dogskin:"):
+        key = payload.removeprefix("dogskin:")
+        skin = SKINS.get(key)
+        if not skin or payment.currency != "XTR" or payment.total_amount != skin["stars"]:
+            await update.message.reply_text("Payment received, but this skin needs admin review.")
+            return
+        fresh = record_skin_payment(payment.telegram_payment_charge_id, update.effective_user.id,
+                                    key, payment.total_amount)
+        await update.message.reply_text(
+            f"✅ Payment confirmed! {skin['title']} is now permanently unlocked."
+            if fresh else f"✅ You already own {skin['title']}."
+        )
+        return
     key = payload.removeprefix("dogpoints:")
     pack = PACKAGES.get(key)
     if not pack:
