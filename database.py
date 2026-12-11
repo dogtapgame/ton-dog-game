@@ -238,3 +238,25 @@ def top_players(limit=10):
         """, (int(limit),)).fetchall()
 
         return [dict(r) for r in rows]
+
+
+def record_energy_payment(charge_id, uid, package, stars, amount, max_energy=500):
+    """Record a Telegram Stars energy purchase and credit it exactly once."""
+    with db() as c:
+        cur = c.execute("""
+            INSERT INTO payments
+            (charge_id,user_id,package,stars,created_at)
+            VALUES(%s,%s,%s,%s,%s)
+            ON CONFLICT (charge_id) DO NOTHING
+        """, (
+            charge_id, uid, "energy:" + package, int(stars),
+            datetime.now(timezone.utc).isoformat()
+        ))
+        if cur.rowcount != 1:
+            return False
+        c.execute("""
+            UPDATE players
+            SET energy=LEAST(%s, energy + %s)
+            WHERE user_id=%s
+        """, (int(max_energy), int(amount), uid))
+        return True
