@@ -481,4 +481,4 @@ def record_mystery_box_payment(charge_id, uid, stars=100, points=1000, energy=25
             WHERE user_id=%s
         """, (int(points), int(max_energy), int(energy), int(uid)))
         return True
-\n
+
