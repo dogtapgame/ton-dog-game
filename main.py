@@ -5,7 +5,7 @@ from database import init_db, db, player, update_player, add_points, top_players
 from bot import main as run_bot
 
 MAX_ENERGY = 5000
-REGEN_SECONDS = 300
+REGEN_SECONDS = 30
 DAILY_REWARD = 100
 SKINS = {
     "shiba": {"name": "Corgi Premium", "stars": 500},
