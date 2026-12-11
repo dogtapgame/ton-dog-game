@@ -57,9 +57,13 @@ class Handler(SimpleHTTPRequestHandler):
             return None
         p = player(int(user["id"]), user.get("username"))
         now = time.time()
-        elapsed = max(0, int((now - float(p["last_energy"])) / REGEN_SECONDS))
-        energy = min(MAX_ENERGY, int(p["energy"]) + elapsed)
-        last_energy = float(p["last_energy"]) + elapsed * REGEN_SECONDS
+        if int(p["energy"]) >= MAX_ENERGY:
+            energy = MAX_ENERGY
+            last_energy = now
+        else:
+            elapsed = max(0, int((now - float(p["last_energy"])) / REGEN_SECONDS))
+            energy = min(MAX_ENERGY, int(p["energy"]) + elapsed)
+            last_energy = float(p["last_energy"]) + elapsed * REGEN_SECONDS
         update_player(int(user["id"]), energy=energy, last_energy=last_energy)
         p = player(int(user["id"]), user.get("username"))
         p["energy"] = energy
@@ -159,8 +163,8 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/tap":
             if int(p["energy"]) <= 0:
                 return self.send_json(400, {"error": "No energy"})
-            update_player(uid, energy=int(p["energy"])-1, points= int(p["points"])+1,
-                          taps=int(p["taps"])+1, last_energy=time.time())
+            update_player(uid, energy=int(p["energy"])-1, points=int(p["points"])+1,
+                          taps=int(p["taps"])+1)
             return self.send_json(200, {"ok": True})
         if path == "/api/daily":
             from datetime import datetime, timezone
