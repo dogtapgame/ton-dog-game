@@ -1,12 +1,19 @@
 import os, json, time, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from database import init_db, db, player, update_player, add_points, top_players
+from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin
 from bot import main as run_bot
 
 MAX_ENERGY = 500
 REGEN_SECONDS = 3
 DAILY_REWARD = 100
+SKINS = {
+    "shiba": {"name": "Shiba Inu", "stars": 500},
+    "golden": {"name": "Golden Dog", "stars": 1000},
+    "husky": {"name": "Husky", "stars": 1500},
+    "samoyed": {"name": "Samoyed", "stars": 2500},
+    "dragon": {"name": "Legendary Dragon Dog", "stars": 5000},
+}
 
 def telegram_user(init_data):
     # Verify Telegram Mini App initData signature using BOT_TOKEN.
@@ -86,6 +93,32 @@ class Handler(SimpleHTTPRequestHandler):
             if not username:
                 return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
             return self.send_json(200, {"url": f"https://t.me/{username}?start=shop_{key}"})
+        if path == "/api/skins":
+            p = self.auth_player()
+            if not p:
+                return self.send_json(401, {"error": "Open inside Telegram"})
+            owned, equipped = owned_skins(int(p["user_id"]))
+            return self.send_json(200, {
+                "skins": [{"key": k, **v, "owned": k in owned, "equipped": equipped == k}
+                          for k, v in SKINS.items()],
+                "owned": owned,
+                "equipped": equipped
+            })
+        if path == "/api/skin-link":
+            p = self.auth_player()
+            if not p:
+                return self.send_json(401, {"error": "Open inside Telegram"})
+            from urllib.parse import parse_qs
+            key = parse_qs(urlparse(self.path).query).get("skin", [""])[0]
+            username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+            if key not in SKINS:
+                return self.send_json(400, {"error": "Invalid dog skin"})
+            if not username:
+                return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
+            owned, _ = owned_skins(int(p["user_id"]))
+            if key in owned:
+                return self.send_json(400, {"error": "You already own this skin"})
+            return self.send_json(200, {"url": f"https://t.me/{username}?start=skin_{key}"})
         if path == "/api/leaderboard":
             return self.send_json(200, {"players": top_players(10)})
         if path == "/tonconnect-manifest.json":
@@ -106,6 +139,18 @@ class Handler(SimpleHTTPRequestHandler):
         if not p:
             return self.send_json(401, {"error": "Open inside Telegram"})
         uid = int(p["user_id"])
+        if path == "/api/equip":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                skin_key = str(payload.get("skin", ""))
+            except Exception:
+                return self.send_json(400, {"error": "Invalid request"})
+            if skin_key != "original" and skin_key not in SKINS:
+                return self.send_json(400, {"error": "Invalid skin"})
+            if not equip_owned_skin(uid, skin_key):
+                return self.send_json(403, {"error": "You do not own this skin"})
+            return self.send_json(200, {"ok": True, "equipped": skin_key})
         if path == "/api/tap":
             if int(p["energy"]) <= 0:
                 return self.send_json(400, {"error": "No energy"})
