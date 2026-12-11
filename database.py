@@ -61,6 +61,16 @@ def init_db():
             skin_key TEXT NOT NULL
         )
         """)
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS mission_progress (
+            user_id BIGINT NOT NULL,
+            mission_date TEXT NOT NULL,
+            mission_key TEXT NOT NULL,
+            progress INTEGER NOT NULL DEFAULT 0,
+            claimed BOOLEAN NOT NULL DEFAULT FALSE,
+            PRIMARY KEY (user_id, mission_date, mission_key)
+        )
+        """)
 
     migrate_sqlite()
 
@@ -260,3 +270,72 @@ def record_energy_payment(charge_id, uid, package, stars, amount, max_energy=500
             WHERE user_id=%s
         """, (int(max_energy), int(amount), uid))
         return True
+
+
+def increment_daily_missions(uid, amount=1):
+    today = datetime.now(timezone.utc).date().isoformat()
+    with db() as c:
+        for key in ("tap100", "tap500"):
+            c.execute("""
+                INSERT INTO mission_progress(user_id, mission_date, mission_key, progress)
+                VALUES(%s,%s,%s,%s)
+                ON CONFLICT (user_id, mission_date, mission_key)
+                DO UPDATE SET progress=mission_progress.progress + EXCLUDED.progress
+            """, (uid, today, key, int(amount)))
+
+
+def daily_missions(uid):
+    today = datetime.now(timezone.utc).date().isoformat()
+    with db() as c:
+        rows = c.execute("""
+            SELECT mission_key, progress, claimed
+            FROM mission_progress
+            WHERE user_id=%s AND mission_date=%s
+        """, (uid, today)).fetchall()
+    data = {r["mission_key"]: dict(r) for r in rows}
+    result = []
+    for key, title, target, reward in (
+        ("tap100", "Good Pup", 100, 250),
+        ("tap500", "Super Tapper", 500, 1500),
+    ):
+        item = data.get(key, {})
+        result.append({
+            "key": key, "title": title, "target": target, "reward": reward,
+            "progress": min(target, int(item.get("progress", 0))),
+            "claimed": bool(item.get("claimed", False))
+        })
+    return result
+
+
+def claim_daily_mission(uid, mission_key):
+    config = {"tap100": (100, 250), "tap500": (500, 1500)}
+    if mission_key not in config:
+        return "invalid"
+    target, reward = config[mission_key]
+    today = datetime.now(timezone.utc).date().isoformat()
+    with db() as c:
+        row = c.execute("""
+            SELECT progress, claimed FROM mission_progress
+            WHERE user_id=%s AND mission_date=%s AND mission_key=%s
+            FOR UPDATE
+        """, (uid, today, mission_key)).fetchone()
+        if not row or int(row["progress"]) < target:
+            return "incomplete"
+        if row["claimed"]:
+            return "claimed"
+        c.execute("""
+            UPDATE mission_progress SET claimed=TRUE
+            WHERE user_id=%s AND mission_date=%s AND mission_key=%s
+        """, (uid, today, mission_key))
+        c.execute("UPDATE players SET points=points+%s WHERE user_id=%s", (reward, uid))
+    return reward
+
+
+def buy_points_energy(uid, points_cost=500, energy_amount=500, max_energy=5000):
+    with db() as c:
+        cur = c.execute("""
+            UPDATE players
+            SET points=points-%s, energy=energy+%s
+            WHERE user_id=%s AND points >= %s AND energy + %s <= %s
+        """, (points_cost, energy_amount, uid, points_cost, energy_amount, max_energy))
+        return cur.rowcount == 1
