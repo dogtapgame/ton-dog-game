@@ -1,7 +1,7 @@
 import os, json, time, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy
+from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy, referral_stats, qualify_referral
 from bot import main as run_bot
 
 MAX_ENERGY = 5000
@@ -143,6 +143,17 @@ class Handler(SimpleHTTPRequestHandler):
             if key in owned:
                 return self.send_json(400, {"error": "You already own this skin"})
             return self.send_json(200, {"url": f"https://t.me/{username}?start=skin_{key}"})
+        if path == "/api/referral":
+            p = self.auth_player()
+            if not p: return self.send_json(401, {"error": "Open inside Telegram"})
+            username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+            if not username: return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
+            stats = referral_stats(int(p["user_id"]))
+            return self.send_json(200, {
+                "link": f"https://t.me/{username}?start=ref_{int(p['user_id'])}",
+                "total": stats["total"], "qualified": stats["qualified"],
+                "pending": stats["total"] - stats["qualified"]
+            })
         if path == "/api/missions":
             p = self.auth_player()
             if not p: return self.send_json(401, {"error": "Open inside Telegram"})
@@ -182,10 +193,12 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/tap":
             if int(p["energy"]) <= 0:
                 return self.send_json(400, {"error": "No energy"})
+            new_taps = int(p["taps"]) + 1
             update_player(uid, energy=int(p["energy"])-1, points=int(p["points"])+1,
-                          taps=int(p["taps"])+1)
+                          taps=new_taps)
             increment_daily_missions(uid, 1)
-            return self.send_json(200, {"ok": True})
+            referral_paid = qualify_referral(uid, new_taps)
+            return self.send_json(200, {"ok": True, "referral_rewarded": referral_paid})
         if path == "/api/mission-claim":
             try:
                 length = int(self.headers.get("Content-Length", "0"))
