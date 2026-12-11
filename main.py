@@ -1,7 +1,7 @@
 import os, json, time, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy, referral_stats, qualify_referral
+from database import init_db, db, player, update_player, add_points, top_players, owned_skins, equip_owned_skin, increment_daily_missions, daily_missions, claim_daily_mission, buy_points_energy, referral_stats, qualify_referral, daily_login_status, claim_daily_login
 from bot import main as run_bot
 
 MAX_ENERGY = 5000
@@ -154,6 +154,10 @@ class Handler(SimpleHTTPRequestHandler):
                 "total": stats["total"], "qualified": stats["qualified"],
                 "pending": stats["total"] - stats["qualified"]
             })
+        if path == "/api/daily-status":
+            p = self.auth_player()
+            if not p: return self.send_json(401, {"error": "Open inside Telegram"})
+            return self.send_json(200, daily_login_status(int(p["user_id"])))
         if path == "/api/missions":
             p = self.auth_player()
             if not p: return self.send_json(401, {"error": "Open inside Telegram"})
@@ -212,12 +216,10 @@ class Handler(SimpleHTTPRequestHandler):
             if result == "claimed": return self.send_json(400, {"error": "Mission reward already claimed"})
             return self.send_json(200, {"ok": True, "reward": result})
         if path == "/api/daily":
-            from datetime import datetime, timezone
-            today = datetime.now(timezone.utc).date().isoformat()
-            if p["last_daily"] == today:
-                return self.send_json(400, {"error": "Daily reward already claimed"})
-            update_player(uid, points=int(p["points"])+DAILY_REWARD, last_daily=today)
-            return self.send_json(200, {"ok": True, "reward": DAILY_REWARD})
+            result = claim_daily_login(uid)
+            if not result["ok"]:
+                return self.send_json(400, {"error": result["error"]})
+            return self.send_json(200, result)
         return self.send_json(404, {"error": "Not found"})
 
     def log_message(self, fmt, *args):
