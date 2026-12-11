@@ -102,6 +102,15 @@ class Handler(SimpleHTTPRequestHandler):
             if not username:
                 return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
             return self.send_json(200, {"url": f"https://t.me/{username}?start=shop_{key}"})
+
+        if path == "/api/box-link":
+            p = self.auth_player()
+            if not p:
+                return self.send_json(401, {"error": "Open inside Telegram"})
+            username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+            if not username:
+                return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
+            return self.send_json(200, {"url": f"https://t.me/{username}?start=box"})
         if path == "/api/energy-link":
             p = self.auth_player()
             if not p:
