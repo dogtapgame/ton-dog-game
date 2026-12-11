@@ -108,10 +108,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(401, {"error": "Open inside Telegram"})
             from urllib.parse import parse_qs
             key = parse_qs(urlparse(self.path).query).get("pack", [""])[0]
-            packages = {"e50", "e99", "e199", "e499", "e999"}
+            packages = {"e50": 100, "e99": 200, "e199": 350, "e499": 700, "e999": 1500}
             username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
             if key not in packages:
                 return self.send_json(400, {"error": "Invalid energy package"})
+            if int(p["energy"]) + packages[key] > MAX_ENERGY:
+                return self.send_json(400, {"error": "Use some energy first so the full boost will fit."})
             if not username:
                 return self.send_json(503, {"error": "BOT_USERNAME is missing in Render environment"})
             return self.send_json(200, {"url": f"https://t.me/{username}?start=energy_{key}"})
