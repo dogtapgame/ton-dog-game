@@ -95,7 +95,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(401, {"error": "Open inside Telegram"})
             from urllib.parse import parse_qs
             key = parse_qs(urlparse(self.path).query).get("pack", [""])[0]
-            packages = {"starter", "pro", "mega"}
+            packages = {"pro", "mega"}
             username = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
             if key not in packages:
                 return self.send_json(400, {"error": "Invalid shop package"})
