@@ -22,7 +22,7 @@ PACKAGES = {
 }
 
 SKINS = {
-    "shiba": {"title": "Shiba Inu Skin", "stars": 500, "description": "Permanent Shiba Inu dog skin"},
+    "shiba": {"title": "Corgi Premium Skin", "stars": 500, "description": "Permanent Corgi dog skin with premium red bandana and golden paw effects"},
     "golden": {"title": "Golden Dog Skin", "stars": 1000, "description": "Permanent Golden Dog skin"},
     "husky": {"title": "Husky Skin", "stars": 1500, "description": "Permanent Husky dog skin"},
     "samoyed": {"title": "Samoyed Skin", "stars": 2500, "description": "Permanent Samoyed dog skin"},
