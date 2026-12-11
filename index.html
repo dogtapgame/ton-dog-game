@@ -66,11 +66,15 @@ async function loadLeaders(){
  try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
  catch(e){$('leaders').textContent='Leaderboard unavailable';}
 }
-function buy(pack){
- const username=(window.DOG_BOT_USERNAME||'').replace('@','');
- if(!username){note('Set DOG_BOT_USERNAME in index.html or contact admin.');return;}
- const url='https://t.me/'+username+'?start=shop_'+pack;
- if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');
+async function buy(pack){
+ try{
+  if(!tg?.initData){note('Please open this game from the Telegram bot first.');return;}
+  note('Opening secure Telegram Stars checkout...');
+  const d=await api('/api/shop-link?pack='+encodeURIComponent(pack));
+  if(!d.url)throw new Error('Could not create checkout link');
+  if(tg.openTelegramLink)tg.openTelegramLink(d.url);
+  else window.location.href=d.url;
+ }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
 refresh();loadLeaders();setInterval(refresh,10000);
 </script></body></html>
