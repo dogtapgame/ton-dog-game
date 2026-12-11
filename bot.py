@@ -108,7 +108,7 @@ async def send_mystery_box_invoice(update, context):
     await context.bot.send_invoice(
         chat_id=update.effective_chat.id,
         title="TON DOG Premium Surprise Box",
-        description="Guaranteed reward: 1,000 Dog Points + 250 Energy. Digital game items only.",
+        description="Guaranteed bonuses: 7,000 Dog Points total (including 2,000 bonus points) + 500 Energy. Digital game items only.",
         payload="dogbox:premium",
         provider_token="",
         currency="XTR",
@@ -221,7 +221,7 @@ async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE)
             return
         fresh = record_mystery_box_payment(
             payment.telegram_payment_charge_id, update.effective_user.id,
-            payment.total_amount, points=1000, energy=250
+            payment.total_amount, points=7000, energy=500
         )
         if fresh:
             await update.message.reply_text("🎁 Mystery Box opened! +1,000 Dog Points and +250 Energy added.")
