@@ -62,6 +62,14 @@ def init_db():
         )
         """)
         c.execute("""
+        CREATE TABLE IF NOT EXISTS daily_login (
+            user_id BIGINT PRIMARY KEY,
+            last_claim_date TEXT NOT NULL,
+            streak_day INTEGER NOT NULL DEFAULT 0
+        )
+        """)
+
+        c.execute("""
         CREATE TABLE IF NOT EXISTS referrals (
             referred_id BIGINT PRIMARY KEY,
             inviter_id BIGINT NOT NULL,
@@ -389,3 +397,66 @@ def referral_stats(uid):
             FROM referrals WHERE inviter_id=%s
         """, (int(uid),)).fetchone()
         return {"total": int(row["total"]), "qualified": int(row["qualified"])}
+
+
+DAILY_LOGIN_REWARDS = [100, 200, 300, 500, 700, 1000, 2000]
+
+
+def daily_login_status(uid):
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("Asia/Manila")).date()
+    today_s = today.isoformat()
+    yesterday_s = (today - __import__("datetime").timedelta(days=1)).isoformat()
+    with db() as c:
+        row = c.execute(
+            "SELECT last_claim_date, streak_day FROM daily_login WHERE user_id=%s",
+            (int(uid),)
+        ).fetchone()
+    if not row:
+        day, claimed = 1, False
+    elif row["last_claim_date"] == today_s:
+        day, claimed = int(row["streak_day"]), True
+    elif row["last_claim_date"] == yesterday_s:
+        day, claimed = (int(row["streak_day"]) % 7) + 1, False
+    else:
+        day, claimed = 1, False
+    return {
+        "day": day,
+        "claimed": claimed,
+        "reward": DAILY_LOGIN_REWARDS[day - 1],
+        "rewards": DAILY_LOGIN_REWARDS
+    }
+
+
+def claim_daily_login(uid):
+    from zoneinfo import ZoneInfo
+    from datetime import timedelta
+    today = datetime.now(ZoneInfo("Asia/Manila")).date()
+    today_s = today.isoformat()
+    yesterday_s = (today - timedelta(days=1)).isoformat()
+    with db() as c:
+        c.execute("""
+            INSERT INTO daily_login(user_id, last_claim_date, streak_day)
+            VALUES(%s, %s, 0)
+            ON CONFLICT (user_id) DO NOTHING
+        """, (int(uid), ""))
+        row = c.execute("""
+            SELECT last_claim_date, streak_day FROM daily_login
+            WHERE user_id=%s FOR UPDATE
+        """, (int(uid),)).fetchone()
+        if row["last_claim_date"] == today_s:
+            return {"ok": False, "error": "Today's login reward is already claimed."}
+        if row["last_claim_date"] == yesterday_s:
+            day = (int(row["streak_day"]) % 7) + 1
+        else:
+            day = 1
+        reward = DAILY_LOGIN_REWARDS[day - 1]
+        c.execute("""
+            UPDATE daily_login SET last_claim_date=%s, streak_day=%s
+            WHERE user_id=%s
+        """, (today_s, day, int(uid)))
+        c.execute(
+            "UPDATE players SET points=points+%s WHERE user_id=%s",
+            (reward, int(uid))
+        )
+    return {"ok": True, "day": day, "reward": reward}
