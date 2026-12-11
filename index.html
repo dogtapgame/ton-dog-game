@@ -16,6 +16,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 .energy-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#c6ddf2;margin:5px 2px 7px}.bar{height:11px;background:#06172c;border:1px solid #315c82;border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#28c7ff,#7be8ff);border-radius:20px;box-shadow:0 0 12px #37caff;transition:width .25s}
 .tapbtn{width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;cursor:pointer}.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smallbtn{border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;background:linear-gradient(180deg,#1b4b78,#123357);color:#eaf6ff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #06172a;cursor:pointer}.smallbtn.gold{background:linear-gradient(180deg,#ffe49a,#f5b832);color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414}
 .notice{min-height:18px;color:#ffe49a;font-size:11px;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}.section-title h2{font-size:16px;letter-spacing:.5px;margin:0;font-weight:1000}.tag{font-size:9px;color:#b9ddff;border:1px solid #477ba4;border-radius:20px;padding:5px 8px;font-weight:900;letter-spacing:1px}.shopgrid{display:grid;gap:10px}.pack{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #376b98;box-shadow:inset 0 1px 0 #ffffff12}.pack-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#ffe9a9,#d99525);box-shadow:0 4px 0 #87530f;flex-shrink:0}.pack-info{flex:1;min-width:0}.pack-info b{display:block;font-size:13px}.pack-info small{color:#b5cce3;font-size:10px}.buy{border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:11px;box-shadow:0 3px 0 #95600f;cursor:pointer}
+.skin-grid{display:grid;gap:10px}.skin-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #4a79a0}.skin-preview{width:58px;height:58px;display:grid;place-items:center;border-radius:15px;background:radial-gradient(circle at 35% 25%,#fff8,#ffffff12 55%,#0003);font-size:35px;filter:drop-shadow(0 5px 4px #0008);flex-shrink:0}.skin-info{flex:1;min-width:0}.skin-info b{display:block;font-size:13px}.skin-info small{font-size:10px;color:#b5cce3}.skin-action{min-width:76px;border:0;border-radius:11px;padding:10px 9px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:10px;box-shadow:0 3px 0 #95600f;cursor:pointer}.skin-action.owned{background:linear-gradient(180deg,#9eecc8,#43b987);color:#063d2b;box-shadow:0 3px 0 #176b4b}.skin-action.active{background:linear-gradient(180deg,#8bd5ff,#3698df);color:#052c4b;box-shadow:0 3px 0 #145b8d}.skin-note{font-size:10px;color:#a9c3df;line-height:1.5;margin:-4px 1px 10px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
 </style>
 </head>
@@ -35,6 +36,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
+<section class="panel"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
+ <div class="skin-note">Buy with Telegram Stars. Purchased skins stay in your account. Tap EQUIP to use one, or choose Original Dog to switch back.</div>
+ <div id="skins" class="skin-grid">Loading dog collection...</div>
+</section>
 <section class="panel"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
  <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
  </div></section>
@@ -47,8 +52,9 @@ if(tg){tg.ready();tg.expand();}
 const headers=()=>({'Authorization':'tma '+(tg?.initData||''),'Content-Type':'application/json'});
 const $=id=>document.getElementById(id);
 function note(s){$('notice').textContent=s;}
-async function api(path,method='GET'){
-  const r=await fetch(path,{method,headers:headers()});
+async function api(path,method='GET',body=null){
+  const opts={method,headers:headers()};if(body!==null)opts.body=JSON.stringify(body);
+  const r=await fetch(path,opts);
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'Request failed');
   return d;
@@ -62,6 +68,38 @@ async function tap(){
 }
 $('tap').onclick=tap;$('dog').onclick=tap;
 $('daily').onclick=async()=>{try{await api('/api/daily','POST');note('Daily reward claimed! +100 points');await refresh();}catch(e){note(e.message);}};
+const skinVisuals={shiba:'🐕',golden:'🐕‍🦺',husky:'🐺',samoyed:'🐩',dragon:'🐉'};
+async function loadSkins(){
+ try{
+  const d=await api('/api/skins');
+  const rows=[{key:'original',name:'Original Dog',stars:0,owned:true,equipped:d.equipped==='original'}].concat(d.skins);
+  $('skins').innerHTML=rows.map(s=>{
+   const icon=s.key==='original'?'🐕':skinVisuals[s.key]||'🐶';
+   const label=s.key==='original'?(s.equipped?'EQUIPPED':'EQUIP'):(s.owned?(s.equipped?'EQUIPPED':'EQUIP'):'BUY');
+   const cls=s.equipped?'skin-action active':(s.owned?'skin-action owned':'skin-action');
+   const action=(s.owned||s.key==='original')?("equipSkin('"+s.key+"')"):("buySkin('"+s.key+"')");
+   const price=s.key==='original'?'Free':(Number(s.stars).toLocaleString()+' ⭐');
+   return '<div class="skin-card"><div class="skin-preview">'+icon+'</div><div class="skin-info"><b>'+s.name+'</b><small>'+price+' · '+(s.owned?'Unlocked':'Premium skin')+'</small></div><button class="'+cls+'" onclick="'+action+'" '+(s.equipped?'disabled':'')+'>'+label+'</button></div>';
+  }).join('');
+  $('dog').textContent=d.equipped==='original'?'🐕':(skinVisuals[d.equipped]||'🐕');
+ }catch(e){$('skins').textContent=e.message||'Dog skins unavailable';}
+}
+async function buySkin(key){
+ try{
+  if(!tg?.initData){note('Please open this game from the Telegram bot first.');return;}
+  note('Opening Telegram Stars checkout...');
+  const d=await api('/api/skin-link?skin='+encodeURIComponent(key));
+  if(!d.url)throw new Error('Could not create skin checkout');
+  if(tg.openTelegramLink)tg.openTelegramLink(d.url);else window.location.href=d.url;
+ }catch(e){note(e.message||'Unable to open skin checkout.');}
+}
+async function equipSkin(key){
+ try{
+  await api('/api/equip','POST',{skin:key});
+  await loadSkins();
+  note(key==='original'?'Original dog equipped.':'Dog skin equipped!');
+ }catch(e){note(e.message||'Could not equip skin.');}
+}
 async function loadLeaders(){
  try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
  catch(e){$('leaders').textContent='Leaderboard unavailable';}
@@ -76,5 +114,5 @@ async function buy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
-refresh();loadLeaders();setInterval(refresh,10000);
+refresh();loadLeaders();loadSkins();setInterval(refresh,10000);
 </script></body></html>
