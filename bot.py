@@ -185,19 +185,6 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
         await q.answer(ok=True)
         return
-    if payload == "dogbox:premium":
-        if payment.currency != "XTR" or payment.total_amount != 100:
-            await update.message.reply_text("Payment received, but this box purchase needs admin review.")
-            return
-        fresh = record_mystery_box_payment(
-            payment.telegram_payment_charge_id, update.effective_user.id,
-            payment.total_amount, points=1000, energy=250
-        )
-        if fresh:
-            await update.message.reply_text("🎁 Mystery Box opened! +1,000 Dog Points and +250 Energy added.")
-        else:
-            await update.message.reply_text("✅ This Mystery Box purchase was already credited.")
-        return
     if payload.startswith("dogenergy:"):
         key = payload.removeprefix("dogenergy:")
         item = ENERGY_PACKAGES.get(key)
@@ -228,6 +215,19 @@ async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
     payment = update.message.successful_payment
     payload = payment.invoice_payload or ""
+    if payload == "dogbox:premium":
+        if payment.currency != "XTR" or payment.total_amount != 100:
+            await update.message.reply_text("Payment received, but this box purchase needs admin review.")
+            return
+        fresh = record_mystery_box_payment(
+            payment.telegram_payment_charge_id, update.effective_user.id,
+            payment.total_amount, points=1000, energy=250
+        )
+        if fresh:
+            await update.message.reply_text("🎁 Mystery Box opened! +1,000 Dog Points and +250 Energy added.")
+        else:
+            await update.message.reply_text("✅ This Mystery Box purchase was already credited.")
+        return
     if payload.startswith("dogenergy:"):
         key = payload.removeprefix("dogenergy:")
         pack = ENERGY_PACKAGES.get(key)
