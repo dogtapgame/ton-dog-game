@@ -35,6 +35,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
+<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
+ <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
+ <div id="missions" class="shopgrid">Loading missions...</div>
+</section>
+<section class="panel"><div class="section-title"><h2>🪙 DOG POINTS SHOP</h2><span class="tag">SPEND POINTS</span></div>
+ <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Energy Refill</b><small>+500 energy · 500 points</small></div><button class="buy" onclick="buyPointsItem('energy500')">REDEEM</button></div>
+ <div class="skin-note" style="margin-top:10px">You must have at least 500 points and room for 500 energy.</div>
+</section>
 <section class="panel"><div class="section-title"><h2>⚡ BUY ENERGY</h2><span class="tag">INSTANT BOOST</span></div>
  <div class="skin-note">Need more energy? Choose a pack and pay securely with Telegram Stars.</div>
  <div class="shopgrid">
@@ -49,7 +57,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div id="skins" class="skin-grid">Loading dog collection...</div>
 </section>
 <section class="panel"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
- <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
+ <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">PLAY DAILY</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
  </div></section>
 <section class="panel"><div class="section-title"><h2>🏆 LEADERBOARD</h2><span class="tag">TOP PLAYERS</span></div><div id="leaders" class="leaders">Loading players...</div></section>
 <div class="foot">TON DOG GAME · Keep tapping, good dog! 🐾<br>Wallet and additional game features are not enabled in this build.</div>
@@ -124,6 +132,25 @@ async function equipSkin(key){
   note(key==='original'?'Original dog equipped.':'Dog skin equipped!');
  }catch(e){note(e.message||'Could not equip skin.');}
 }
+async function loadMissions(){
+ try{
+  const d=await api('/api/missions');
+  $('missions').innerHTML=d.missions.map(m=>{
+   const done=m.progress>=m.target;
+   const status=m.claimed?'CLAIMED':(done?'READY TO CLAIM':m.progress.toLocaleString()+' / '+m.target.toLocaleString());
+   const button=m.claimed?'<button class="buy" disabled>CLAIMED</button>':(done?'<button class="buy" onclick="claimMission(\''+m.key+'\')">CLAIM</button>':'<button class="buy" disabled>LOCKED</button>');
+   return '<div class="pack"><div class="pack-icon">🎯</div><div class="pack-info"><b>'+m.title+'</b><small>Tap '+m.target.toLocaleString()+' times · Reward '+m.reward.toLocaleString()+' points</small><small>'+status+'</small></div>'+button+'</div>';
+  }).join('');
+ }catch(e){$('missions').textContent=e.message||'Missions unavailable';}
+}
+async function claimMission(key){
+ try{const d=await api('/api/mission-claim','POST',{mission:key});note('Mission complete! +'+d.reward.toLocaleString()+' points');await Promise.all([refresh(),loadMissions()]);}
+ catch(e){note(e.message);}
+}
+async function buyPointsItem(item){
+ try{const d=await api('/api/points-shop','POST',{item});note('Redeemed! -'+d.points_spent+' points, +'+d.energy_added+' energy.');await refresh();}
+ catch(e){note(e.message);}
+}
 async function loadLeaders(){
  try{const d=await api('/api/leaderboard');$('leaders').innerHTML=d.players.length?d.players.map((p,i)=>`${i+1}. ${p.username?'@'+p.username:'Player '+p.user_id} — ${p.points}`).join('<br>'):'No players yet';}
  catch(e){$('leaders').textContent='Leaderboard unavailable';}
@@ -148,5 +175,5 @@ async function buy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
-refresh();loadLeaders();loadSkins();setInterval(refresh,10000);setInterval(loadSkins,15000);
+refresh();loadLeaders();loadSkins();loadMissions();setInterval(refresh,10000);setInterval(loadSkins,15000);setInterval(loadMissions,15000);
 </script></body></html>
