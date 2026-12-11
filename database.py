@@ -460,3 +460,25 @@ def claim_daily_login(uid):
             (reward, int(uid))
         )
     return {"ok": True, "day": day, "reward": reward}
+
+def record_mystery_box_payment(charge_id, uid, stars=100, points=1000, energy=250, max_energy=5000):
+    """Credit one guaranteed digital reward for a Telegram Stars box purchase, exactly once."""
+    with db() as c:
+        cur = c.execute("""
+            INSERT INTO payments
+            (charge_id,user_id,package,stars,created_at)
+            VALUES(%s,%s,%s,%s,%s)
+            ON CONFLICT (charge_id) DO NOTHING
+        """, (
+            charge_id, int(uid), "premium_surprise_box", int(stars),
+            datetime.now(timezone.utc).isoformat()
+        ))
+        if cur.rowcount != 1:
+            return False
+        c.execute("""
+            UPDATE players
+            SET points=points+%s, energy=LEAST(%s, energy+%s)
+            WHERE user_id=%s
+        """, (int(points), int(max_energy), int(energy), int(uid)))
+        return True
+\n
