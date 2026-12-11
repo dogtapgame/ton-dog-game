@@ -5,7 +5,7 @@ from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler, PreCheckoutQueryHandler,
     MessageHandler, ContextTypes, filters
 )
-from database import init_db, player, add_points, record_payment, record_skin_payment, record_energy_payment, top_players, register_referral
+from database import init_db, player, add_points, record_payment, record_skin_payment, record_energy_payment, record_mystery_box_payment, top_players, register_referral
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -49,6 +49,9 @@ async def setup_commands(app):
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     p = player(update.effective_user.id, update.effective_user.username)
+    if context.args and context.args[0] == "box":
+        await send_mystery_box_invoice(update, context)
+        return
     if context.args and context.args[0].startswith("shop_"):
         key = context.args[0][5:]
         await send_invoice(update, context, key)
@@ -98,6 +101,18 @@ async def show_shop(message):
     await message.reply_text(
         "🛒 DOG SHOP\nChoose a package. Payment is processed securely using Telegram Stars.",
         reply_markup=InlineKeyboardMarkup(rows)
+    )
+
+
+async def send_mystery_box_invoice(update, context):
+    await context.bot.send_invoice(
+        chat_id=update.effective_chat.id,
+        title="TON DOG Premium Surprise Box",
+        description="Guaranteed reward: 1,000 Dog Points + 250 Energy. Digital game items only.",
+        payload="dogbox:premium",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice("Premium Surprise Box", 100)],
     )
 
 async def send_invoice(update, context, key):
@@ -164,6 +179,25 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.pre_checkout_query
     payload = q.invoice_payload or ""
+    if payload == "dogbox:premium":
+        if q.currency != "XTR" or q.total_amount != 100:
+            await q.answer(ok=False, error_message="Invalid Mystery Box price. Please reopen the game.")
+            return
+        await q.answer(ok=True)
+        return
+    if payload == "dogbox:premium":
+        if payment.currency != "XTR" or payment.total_amount != 100:
+            await update.message.reply_text("Payment received, but this box purchase needs admin review.")
+            return
+        fresh = record_mystery_box_payment(
+            payment.telegram_payment_charge_id, update.effective_user.id,
+            payment.total_amount, points=1000, energy=250
+        )
+        if fresh:
+            await update.message.reply_text("🎁 Mystery Box opened! +1,000 Dog Points and +250 Energy added.")
+        else:
+            await update.message.reply_text("✅ This Mystery Box purchase was already credited.")
+        return
     if payload.startswith("dogenergy:"):
         key = payload.removeprefix("dogenergy:")
         item = ENERGY_PACKAGES.get(key)
