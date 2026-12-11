@@ -218,10 +218,16 @@ class Handler(SimpleHTTPRequestHandler):
                 item = str(payload.get("item", ""))
             except Exception:
                 return self.send_json(400, {"error": "Invalid request"})
-            if item != "energy500": return self.send_json(400, {"error": "Invalid shop item"})
-            if not buy_points_energy(uid, 500, 500, MAX_ENERGY):
-                return self.send_json(400, {"error": "Need 500 points and enough room for 500 energy."})
-            return self.send_json(200, {"ok": True, "points_spent": 500, "energy_added": 500})
+            point_items = {
+                "energy500": {"cost": 500, "energy": 700, "bonus": 200},
+                "energy1000": {"cost": 1000, "energy": 1500, "bonus": 500},
+                "energy3000": {"cost": 3000, "energy": 5000, "bonus": 2000},
+            }
+            pack = point_items.get(item)
+            if not pack: return self.send_json(400, {"error": "Invalid shop item"})
+            if not buy_points_energy(uid, pack["cost"], pack["energy"], MAX_ENERGY):
+                return self.send_json(400, {"error": f"Need {pack['cost']} points and enough room for {pack['energy']} energy."})
+            return self.send_json(200, {"ok": True, "points_spent": pack["cost"], "energy_added": pack["energy"], "bonus_energy": pack["bonus"]})
         if path == "/api/daily":
             from datetime import datetime, timezone
             today = datetime.now(timezone.utc).date().isoformat()
