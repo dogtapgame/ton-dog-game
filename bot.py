@@ -5,7 +5,7 @@ from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler, PreCheckoutQueryHandler,
     MessageHandler, ContextTypes, filters
 )
-from database import init_db, player, add_points, record_payment, record_skin_payment, record_energy_payment, top_players
+from database import init_db, player, add_points, record_payment, record_skin_payment, record_energy_payment, top_players, register_referral
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -61,6 +61,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         key = context.args[0][5:]
         await send_skin_invoice(update, context, key)
         return
+    if context.args and context.args[0].startswith("ref_"):
+        try:
+            inviter_id = int(context.args[0][4:])
+            if register_referral(inviter_id, update.effective_user.id):
+                await update.message.reply_text("🎉 Referral linked! Make 100 taps in the game to unlock your welcome bonus. Your friend gets 1,000 points when you qualify.")
+        except (TypeError, ValueError):
+            pass
     keyboard = []
     if WEBAPP_URL:
         keyboard.append([InlineKeyboardButton("🐶 PLAY DOG GAME", web_app=WebAppInfo(url=WEBAPP_URL))])
