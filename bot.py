@@ -16,7 +16,6 @@ BOT_USERNAME = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip().isdigit()}
 
 PACKAGES = {
-    "starter": {"title": "Puppy Pack", "stars": 50, "points": 1000},
     "pro": {"title": "Good Boy Pack", "stars": 150, "points": 3500},
     "mega": {"title": "Legendary Dog Pack", "stars": 400, "points": 10000},
 }
@@ -25,8 +24,8 @@ ENERGY_PACKAGES = {
     "e50": {"title": "Energy Boost", "stars": 50, "energy": 100},
     "e99": {"title": "Super Energy Boost", "stars": 99, "energy": 500},
     "e199": {"title": "Mega Energy Boost", "stars": 199, "energy": 1500},
-    "e499": {"title": "Ultra Energy Boost", "stars": 499, "energy": 2000},
-    "e999": {"title": "Legendary Energy Boost", "stars": 999, "energy": 5000},
+    "e499": {"title": "Ultra Energy Boost", "stars": 499, "energy": 2000, "bonus_points": 3500},
+    "e999": {"title": "Legendary Energy Boost", "stars": 999, "energy": 5000, "bonus_points": 10000},
 }
 
 SKINS = {
@@ -121,7 +120,7 @@ async def send_energy_invoice(update, context, key):
     await context.bot.send_invoice(
         chat_id=update.effective_chat.id,
         title=pack["title"],
-        description=f"+{pack['energy']:,} game energy",
+        description=f"+{pack['energy']:,} game energy" + (f" + {pack['bonus_points']:,} bonus points" if pack.get("bonus_points") else ""),
         payload=f"dogenergy:{key}",
         provider_token="",
         currency="XTR",
@@ -198,10 +197,13 @@ async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE)
             payment.telegram_payment_charge_id, update.effective_user.id,
             key, payment.total_amount, pack["energy"]
         )
-        await update.message.reply_text(
-            f"✅ Payment confirmed! +{pack['energy']:,} energy added."
-            if fresh else "✅ This energy payment was already credited."
-        )
+        if fresh and pack.get("bonus_points"):
+            add_points(update.effective_user.id, pack["bonus_points"])
+        if fresh:
+            bonus = f"\n🎁 Bonus: +{pack['bonus_points']:,} points!" if pack.get("bonus_points") else ""
+            await update.message.reply_text(f"✅ Payment confirmed! +{pack['energy']:,} energy added.{bonus}")
+        else:
+            await update.message.reply_text("✅ This energy payment was already credited.")
         return
     if payload.startswith("dogskin:"):
         key = payload.removeprefix("dogskin:")
