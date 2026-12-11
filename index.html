@@ -39,6 +39,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
  <div id="missions" class="shopgrid">Loading missions...</div>
 </section>
+<section class="panel"><div class="section-title"><h2>👥 INVITE FRIENDS</h2><span class="tag">EARN TOGETHER</span></div>
+ <div class="skin-note">Share your personal invite link. When a friend joins and makes 100 taps, you earn 1,000 points and your friend gets 500 points. One reward per invited account.</div>
+ <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b id="refCount">Loading referrals...</b><small id="refQualified">Qualified friends: —</small></div><button class="buy" onclick="shareReferral()">INVITE</button></div>
+ <div class="skin-note" id="refLink" style="margin-top:10px;overflow-wrap:anywhere"></div>
+</section>
 <section class="panel"><div class="section-title"><h2>🪙 DOG POINTS SHOP</h2><span class="tag">SPEND POINTS</span></div>
  <div class="pack"><div class="pack-icon">⚡</div><div class="pack-info"><b>Energy Refill</b><small>+500 energy · 500 points</small></div><button class="buy" onclick="buyPointsItem('energy500')">REDEEM</button></div>
  <div class="skin-note" style="margin-top:10px">You must have at least 500 points and room for 500 energy.</div>
@@ -132,6 +137,20 @@ async function equipSkin(key){
   note(key==='original'?'Original dog equipped.':'Dog skin equipped!');
  }catch(e){note(e.message||'Could not equip skin.');}
 }
+let referralUrl='';
+async function loadReferral(){
+ try{
+  const d=await api('/api/referral');referralUrl=d.link;
+  $('refCount').textContent=d.total+' invited friends';
+  $('refQualified').textContent='Qualified: '+d.qualified+' · Pending: '+d.pending;
+  $('refLink').textContent=d.link;
+ }catch(e){$('refCount').textContent=e.message||'Referral unavailable';}
+}
+function shareReferral(){
+ if(!referralUrl){note('Referral link is still loading.');return;}
+ const share='https://t.me/share/url?url='+encodeURIComponent(referralUrl)+'&text='+encodeURIComponent('Join me in TON DOG GAME! Tap, collect points, and earn rewards 🐾');
+ if(tg?.openTelegramLink)tg.openTelegramLink(share);else window.location.href=share;
+}
 async function loadMissions(){
  try{
   const d=await api('/api/missions');
@@ -175,5 +194,5 @@ async function buy(pack){
   else window.location.href=d.url;
  }catch(e){note(e.message||'Unable to open purchase. Please try again.');}
 }
-refresh();loadLeaders();loadSkins();loadMissions();setInterval(refresh,10000);setInterval(loadSkins,15000);setInterval(loadMissions,15000);
+refresh();loadLeaders();loadSkins();loadMissions();loadReferral();setInterval(refresh,10000);setInterval(loadSkins,15000);setInterval(loadMissions,15000);
 </script></body></html>
