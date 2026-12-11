@@ -47,6 +47,20 @@ def init_db():
             created_at TEXT NOT NULL
         )
         """)
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS skin_ownership (
+            user_id BIGINT NOT NULL,
+            skin_key TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, skin_key)
+        )
+        """)
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS equipped_skins (
+            user_id BIGINT PRIMARY KEY,
+            skin_key TEXT NOT NULL
+        )
+        """)
 
     migrate_sqlite()
 
@@ -162,6 +176,56 @@ def record_payment(charge_id, uid, package, stars):
         ))
 
         return cur.rowcount == 1
+
+
+def record_skin_payment(charge_id, uid, skin_key, stars):
+    now = datetime.now(timezone.utc).isoformat()
+    with db() as c:
+        cur = c.execute("""
+            INSERT INTO payments
+            (charge_id,user_id,package,stars,created_at)
+            VALUES(%s,%s,%s,%s,%s)
+            ON CONFLICT (charge_id) DO NOTHING
+        """, (charge_id, uid, "skin:" + skin_key, int(stars), now))
+        if cur.rowcount == 1:
+            c.execute("""
+                INSERT INTO skin_ownership(user_id, skin_key, created_at)
+                VALUES(%s,%s,%s)
+                ON CONFLICT (user_id, skin_key) DO NOTHING
+            """, (uid, skin_key, now))
+            return True
+        return False
+
+
+def owned_skins(uid):
+    with db() as c:
+        rows = c.execute(
+            "SELECT skin_key FROM skin_ownership WHERE user_id=%s ORDER BY created_at",
+            (uid,)
+        ).fetchall()
+        equipped = c.execute(
+            "SELECT skin_key FROM equipped_skins WHERE user_id=%s",
+            (uid,)
+        ).fetchone()
+        return [r["skin_key"] for r in rows], (equipped["skin_key"] if equipped else "original")
+
+
+def equip_owned_skin(uid, skin_key):
+    with db() as c:
+        if skin_key == "original":
+            c.execute("DELETE FROM equipped_skins WHERE user_id=%s", (uid,))
+            return True
+        row = c.execute(
+            "SELECT 1 FROM skin_ownership WHERE user_id=%s AND skin_key=%s",
+            (uid, skin_key)
+        ).fetchone()
+        if not row:
+            return False
+        c.execute("""
+            INSERT INTO equipped_skins(user_id, skin_key) VALUES(%s,%s)
+            ON CONFLICT (user_id) DO UPDATE SET skin_key=EXCLUDED.skin_key
+        """, (uid, skin_key))
+        return True
 
 
 def top_players(limit=10):
