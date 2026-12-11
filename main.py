@@ -5,7 +5,7 @@ from database import init_db, db, player, update_player, add_points, top_players
 from bot import main as run_bot
 
 MAX_ENERGY = 500
-REGEN_SECONDS = 3
+REGEN_SECONDS = 300
 DAILY_REWARD = 100
 SKINS = {
     "shiba": {"name": "Corgi Premium", "stars": 500},
@@ -79,7 +79,12 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/state":
             p = self.auth_player()
             if not p: return self.send_json(401, {"error": "Open inside Telegram"})
-            return self.send_json(200, {"points": p["points"], "energy": p["energy"], "taps": p["taps"]})
+            now = time.time()
+            if int(p["energy"]) >= MAX_ENERGY:
+                regen_in = 0
+            else:
+                regen_in = max(1, REGEN_SECONDS - int((now - float(p["last_energy"])) % REGEN_SECONDS))
+            return self.send_json(200, {"points": p["points"], "energy": p["energy"], "taps": p["taps"], "regen_in": regen_in})
         if path == "/api/shop-link":
             p = self.auth_player()
             if not p:
