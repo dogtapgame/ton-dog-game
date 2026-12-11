@@ -68,7 +68,7 @@ async function tap(){
 }
 $('tap').onclick=tap;$('dog').onclick=tap;
 $('daily').onclick=async()=>{try{await api('/api/daily','POST');note('Daily reward claimed! +100 points');await refresh();}catch(e){note(e.message);}};
-const skinVisuals={shiba:'🐕',golden:'🐕‍🦺',husky:'🐺',samoyed:'🐩',dragon:'🐉'};
+const skinVisuals={shiba:'🐶',golden:'🐕‍🦺',husky:'🐺',samoyed:'🐩',dragon:'🐉'};
 async function loadSkins(){
  try{
   const d=await api('/api/skins');
