@@ -83,12 +83,23 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
 .skin-preview span{font-size:48px;filter:drop-shadow(0 5px 4px #0008)}
 @media(max-width:380px){.skin-preview{width:78px;height:82px;min-width:78px}.skin-card{gap:8px;padding:9px}}
 
+
+/* Main horizontal section navigation */
+.top-nav{position:sticky;top:0;z-index:18;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 15px;padding:7px;background:linear-gradient(145deg,#0b2544ee,#06172fee);border:1px solid #438fc0;border-radius:18px;box-shadow:0 7px 18px #0008,inset 0 1px 0 #ffffff30;backdrop-filter:blur(14px)}.top-nav .nav-btn{min-width:0;padding:8px 2px 7px;border:1px solid transparent;border-radius:12px;color:#c3dcf3;background:transparent;font-size:9px;line-height:1.15;white-space:nowrap}.top-nav .nav-btn .nav-ico{font-size:19px}.top-nav .nav-btn.active{color:#fff;background:linear-gradient(180deg,#27baff,#0874c8 72%,#07528f);border-color:#9be6ff;box-shadow:0 4px 0 #04345f,0 0 14px #20aaff88,inset 0 1px 0 #fff9;text-shadow:0 1px 3px #00345d}@media(max-width:370px){.top-nav{gap:2px;padding:5px}.top-nav .nav-btn{font-size:8px;padding:7px 1px}.top-nav .nav-btn .nav-ico{font-size:17px}}
 </style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand">🐾 TON <span>DOG GAME</span></div><div class="live">● PLAY & EARN</div>
 <a class="whitepaper-link" href="/whitepaper.html">📄 WHITEPAPER</a></header>
 <section class="hero"><div class="eyebrow">Welcome, Dog Trainer</div><h1>LET'S GET PAW-SOME!</h1><p>Tap your best friend and collect points.</p></section>
+<nav class="top-nav" aria-label="Main navigation">
+ <button class="nav-btn active" type="button" data-target="home" onclick="showView('home',this)"><span class="nav-ico">🏠</span>HOME</button>
+ <button class="nav-btn" type="button" data-target="shop" onclick="showView('shop',this)"><span class="nav-ico">🛍️</span>SHOP</button>
+ <button class="nav-btn" type="button" data-target="referral" onclick="showView('referral',this)"><span class="nav-ico">👥</span>REFERRAL</button>
+ <button class="nav-btn" type="button" data-target="rank" onclick="showView('rank',this)"><span class="nav-ico">🏆</span>RANK</button>
+ <button class="nav-btn" type="button" data-target="rewards" onclick="showView('rewards',this)"><span class="nav-ico">🎁</span>REWARDS</button>
+ <button class="nav-btn" type="button" data-target="wallet" onclick="showView('wallet',this)"><span class="nav-ico">💎</span>WALLET</button>
+</nav>
 <section class="panel view-panel active" data-view="home" aria-label="Game balance and tapping">
  <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
@@ -97,7 +108,7 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <div class="subrow"><button class="smallbtn" style="grid-column:1/-1" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
  <div class="notice" id="notice" aria-live="polite"></div>
 </section>
-<section class="panel view-panel active" data-view="home"><div class="section-title"><h2>🎁 7-DAY LOGIN REWARDS</h2><span class="tag">DAILY BONUS</span></div>
+<section class="panel view-panel" data-view="rewards"><div class="section-title"><h2>🎁 7-DAY LOGIN REWARDS</h2><span class="tag">DAILY BONUS</span></div>
  <div class="skin-note" id="loginStatus">Claim your reward every day. Miss a day and your streak restarts at Day 1. Philippine time (UTC+8).</div>
  <div class="login-days" id="loginDays">Loading rewards...</div>
  <button class="tapbtn login-claim" id="daily">🎁 CLAIM DAILY REWARD</button>
@@ -118,7 +129,7 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <div class="notice" id="boxNotice" aria-live="polite"></div>
 </section>
 
-<section class="panel view-panel" data-view="missions"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
+<section class="panel view-panel" data-view="rewards"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
  <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
  <div id="missions" class="shopgrid">Loading missions...</div>
 </section>
@@ -148,7 +159,7 @@ const $=id=>document.getElementById(id);
 function note(s){$('notice').textContent=s;}
 function showView(view,button){
  document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.dataset.view===view));
- document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===view));
+ document.querySelectorAll('.top-nav .nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===view));
  window.scrollTo({top:0,behavior:'smooth'});
 }
 async function api(path,method='GET',body=null){
