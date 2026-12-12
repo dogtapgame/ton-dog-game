@@ -55,6 +55,26 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
 .tag,.live,.whitepaper-link{box-shadow:0 3px 0 #06182b,0 6px 12px #0005,inset 0 1px 0 #ffffff55}
 .foot{padding-bottom:18px}
 
+
+/* Premium 3D collectible skin shop */
+.skin-grid{gap:14px}
+.skin-card{position:relative;min-height:124px;gap:13px;padding:14px;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#347db4 0%,#174b7a 42%,#092747 100%);border:1px solid #9bdcff;box-shadow:0 6px 0 #06182d,0 12px 22px #0008,inset 0 2px 0 #ffffff66,inset 0 -7px 15px #04162b}
+.skin-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff20,transparent 42%,#39baff12)}
+.skin-preview{position:relative;z-index:1;width:88px;height:88px;min-width:88px;border-radius:22px;display:grid;place-items:center;font-size:53px;background:radial-gradient(circle at 32% 22%,#ffffffbb 0,#83d9ff88 20%,#1c5c91 56%,#08213f 100%);border:2px solid #b4eaff;box-shadow:0 7px 0 #071a31,0 12px 18px #0009,inset 0 3px 0 #ffffffaa,inset 0 -8px 13px #04172d;filter:drop-shadow(0 4px 5px #0007);transform:perspective(240px) rotateY(-8deg) translateY(-2px)}
+.skin-preview:after{content:"";position:absolute;bottom:5px;width:62%;height:9px;border-radius:50%;background:#8be4ff88;box-shadow:0 0 13px #6edaff}
+.skin-preview span{position:relative;z-index:1;filter:drop-shadow(0 5px 2px #06172b) drop-shadow(0 0 7px #ffffff55);transform:translateY(-3px)}
+.skin-info{position:relative;z-index:1;flex:1;min-width:0}
+.skin-info b{font-size:15px;line-height:1.2;text-shadow:0 2px 0 #06182c,0 4px 8px #0008;margin-bottom:5px}
+.skin-info small{font-size:12px;color:#d5edff;font-weight:700}
+.skin-nft{display:block;margin-top:7px;color:#9ff2d0;font-size:10px;line-height:1.35;font-weight:900;letter-spacing:.15px}
+.skin-nft em{display:block;margin-top:2px;color:#c6def2;font-size:9px;font-style:normal;font-weight:600}
+.skin-action{position:relative;z-index:1;min-width:78px;padding:12px 10px;border-radius:13px;font-size:11px;letter-spacing:.5px;background:linear-gradient(180deg,#fff0a9 0%,#ffd45b 48%,#e99b18 100%);color:#4b2a00;border:1px solid #fff0a6;box-shadow:0 5px 0 #92570c,0 9px 15px #0007,inset 0 2px 0 #fff}
+.skin-action.active{background:linear-gradient(180deg,#a5e8ff,#49b8f4 60%,#1682c7);color:#06355a;border-color:#b9efff;box-shadow:0 5px 0 #075080,0 9px 15px #0007,inset 0 2px 0 #fff}
+.skin-action.owned{background:linear-gradient(180deg,#b8ffdf,#62d9a4 60%,#25a879);color:#06432d;border-color:#d0ffea;box-shadow:0 5px 0 #116b4b,0 9px 15px #0007,inset 0 2px 0 #fff}
+.dog{width:150px;height:155px;display:grid;place-items:center;font-size:116px;line-height:1;filter:drop-shadow(0 8px 0 #082342) drop-shadow(0 18px 8px #000b);text-shadow:0 4px 0 #06172b}
+.dog-stage .halo{width:185px;height:185px;background:radial-gradient(circle,#74d6ff55,#2b8ce522 55%,transparent 72%);box-shadow:0 0 55px #40aaff44,inset 0 0 25px #9de8ff22}
+@media(max-width:380px){.skin-card{gap:9px;padding:10px}.skin-preview{width:72px;height:76px;min-width:72px;font-size:45px}.skin-action{min-width:68px;padding:10px 7px;font-size:10px}.skin-info b{font-size:13px}.skin-info small{font-size:11px}}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -180,7 +200,7 @@ async function loadSkins(){
    const action=(s.owned||s.key==='original')?("equipSkin('"+s.key+"')"):("buySkin('"+s.key+"')");
    const price=s.key==='original'?'Free':(Number(s.stars).toLocaleString()+' ⭐');
    const nftInfo=s.key==='original'?'':'<span class="skin-nft">✓ NFT INCLUDED · FREE<em>Manual delivery: 1–3 business days · 100 editions</em></span>';
-   return '<div class="skin-card"><div class="skin-preview">'+icon+'</div><div class="skin-info"><b>'+s.name+'</b><small>'+price+' · '+(s.owned?'Unlocked':'Premium skin')+'</small>'+nftInfo+'</div><button class="'+cls+'" onclick="'+action+'" '+(s.equipped?'disabled':'')+'>'+label+'</button></div>';
+   return '<div class="skin-card"><div class="skin-preview"><span>'+icon+'</span></div><div class="skin-info"><b>'+s.name+'</b><small>'+price+' · '+(s.owned?'Permanent · Unlocked':'Premium · Permanent')+'</small>'+nftInfo+'</div><button class="'+cls+'" onclick="'+action+'" '+(s.equipped?'disabled':'')+'>'+label+'</button></div>';
   }).join('');
   $('dog').textContent=d.equipped==='original'?'🐕':(skinVisuals[d.equipped]||'🐕');
  }catch(e){$('skins').textContent=e.message||'Dog skins unavailable';}
