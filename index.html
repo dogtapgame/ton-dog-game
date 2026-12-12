@@ -22,7 +22,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 .wrap{position:relative;z-index:1;max-width:500px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}.brand{font-weight:1000;letter-spacing:1.5px;font-size:17px;color:#fff;text-shadow:0 2px 0 #061329}.brand span{color:var(--gold)}.live{font-size:10px;letter-spacing:1px;font-weight:900;color:#b9f7dc;background:#104c4a;border:1px solid #267d70;padding:7px 11px;border-radius:30px}
 .whitepaper-link{font-size:10px;letter-spacing:.5px;font-weight:900;color:#ffe49a;text-decoration:none;background:#3b2c14;border:1px solid #8d6a2c;padding:7px 10px;border-radius:30px;white-space:nowrap}
 .hero{text-align:center;padding:10px 8px 18px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold);text-transform:uppercase}.hero h1{font-size:29px;line-height:1.1;margin:8px 0 4px;font-weight:1000;text-shadow:0 3px 0 #06152b}.hero p{margin:0;color:var(--muted);font-size:12px}
-.view-panel{display:block}.panel{background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff0c,transparent 45%);pointer-events:none}.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}.balance{font-size:34px;font-weight:1000;color:var(--gold);text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px}.balance small{font-size:13px;color:#ffe7a5}
+.view-panel{display:none}.view-panel.active{display:block}.panel{background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff0c,transparent 45%);pointer-events:none}.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}.balance{font-size:34px;font-weight:1000;color:var(--gold);text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px}.balance small{font-size:13px;color:#ffe7a5}
 .dog-stage{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 8px}.halo{position:absolute;width:178px;height:178px;border-radius:50%;background:radial-gradient(circle,#55bfff44,#2b8ce522 55%,transparent 70%);border:1px solid #8bd5ff33;box-shadow:0 0 45px #40aaff22}.dog{position:relative;font-size:116px;line-height:1;cursor:pointer;user-select:none;filter:drop-shadow(0 13px 4px #020b19aa);transform:translateY(-3px);animation:bob 2.4s ease-in-out infinite}.dog:active{transform:scale(.91)}@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}.coin{position:absolute;font-size:25px;animation:float 3s ease-in-out infinite}.c1{left:12%;top:28%}.c2{right:12%;top:22%;animation-delay:.7s}.c3{right:20%;bottom:5%;animation-delay:1.2s}@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-13px) rotate(10deg)}}
 .energy-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#c6ddf2;margin:5px 2px 7px}.bar{height:11px;background:#06172c;border:1px solid #315c82;border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#28c7ff,#7be8ff);border-radius:20px;box-shadow:0 0 12px #37caff;transition:width .25s}
 .tapbtn{width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;cursor:pointer}.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smallbtn{border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;background:linear-gradient(180deg,#1b4b78,#123357);color:#eaf6ff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #06172a;cursor:pointer}.smallbtn.gold{background:linear-gradient(180deg,#ffe49a,#f5b832);color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414}
@@ -99,12 +99,12 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
 <a class="whitepaper-link" href="/whitepaper.html">📄 WHITEPAPER</a></header>
 <section class="hero"><div class="eyebrow">Welcome, Dog Trainer</div><h1>LET'S GET PAW-SOME!</h1><p>Tap your best friend and collect points.</p></section>
 <nav class="top-nav" aria-label="Main navigation">
- <button class="nav-btn active" type="button" data-target="shop" onclick="showView('shop',this)"><span class="nav-ico">🛒</span>SHOP</button>
+ <button class="nav-btn" type="button" data-target="shop" onclick="showView('shop',this)"><span class="nav-ico">🛒</span>SHOP</button>
  <button class="nav-btn" type="button" data-target="referral" onclick="showView('referral',this)"><span class="nav-ico">👥</span>REFERRAL</button>
  <button class="nav-btn" type="button" data-target="rank" onclick="showView('rank',this)"><span class="nav-ico">🏆</span>LEADERBOARD</button>
  <button class="nav-btn" type="button" data-target="rewards" onclick="showView('rewards',this)"><span class="nav-ico">🎁</span>REWARDS</button>
 </nav>
-<section class="panel view-panel" data-view="home" aria-label="Game balance and tapping">
+<section class="panel view-panel active" data-view="home" aria-label="Game balance and tapping">
  <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
  <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 5000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
@@ -122,16 +122,16 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <div class="wallet-status" id="tonWalletStatus" aria-live="polite">Wallet not connected.</div><div class="wallet-copy" id="tonWalletAddress"></div></div>
 </section>
 
-<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
  <div class="skin-note">Buy a premium skin with Telegram Stars and receive its matching collectible NFT FREE. NFT delivery is manual and takes 1–3 business days after your purchase is verified. Limited collection: 100 NFTs per design. Connect your TON wallet before claiming. Original Dog remains free.</div>
  <div id="skins" class="skin-grid">Loading dog collection...</div>
 </section>
-<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
 
-<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
  <div class="skin-note">100 Stars per box. Every purchase gives these guaranteed digital bonuses: +5,000 Dog Points, +2,000 bonus points, and +500 Energy (up to your 5,000 Energy limit). 💵 Cash prizes are coming soon and are not available yet.</div>
  <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b>Premium Surprise Box</b><small>+7,000 total points · +500 energy</small></div><button class="buy" onclick="buyMysteryBox()">100 ⭐ OPEN</button></div>
  <div class="notice" id="boxNotice" aria-live="polite"></div>
@@ -148,7 +148,7 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
 </section>
 
 
-<section class="panel view-panel" data-view="home"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
+<section class="panel view-panel active" data-view="home"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
  <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">PLAY DAILY</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
  </div></section>
 <section class="panel view-panel" data-view="rank"><div class="section-title"><h2>🏆 DAILY LEADERBOARD</h2><span class="tag">RESETS 00:00 UTC</span></div><div id="leaders" class="leaders">Loading players...</div></section>
