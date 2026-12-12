@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="35%" cy="20%" r="85%"><stop stop-color="#ffffff" stop-opacity=".26"/><stop offset=".55" stop-color="#ffe0a1" stop-opacity=".10"/><stop offset="1" stop-color="#061b37" stop-opacity=".25"/></radialGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe0a1"/><stop offset=".38" stop-color="#c9842d"/><stop offset="1" stop-color="#713b25"/></linearGradient>
+ <linearGradient id="muzzle" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9dce5"/></linearGradient>
+ <linearGradient id="collar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#70d8ff"/><stop offset=".45" stop-color="#087ed0"/><stop offset="1" stop-color="#064078"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff5a5"/><stop offset=".4" stop-color="#ffc32c"/><stop offset="1" stop-color="#a75b00"/></linearGradient>
+ <radialGradient id="eye"><stop stop-color="#fff"/><stop offset=".2" stop-color="#17152b"/><stop offset=".7" stop-color="#080c1a"/><stop offset="1" stop-color="#02040a"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shine"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<ellipse cx="256" cy="458" rx="150" ry="25" fill="#02152b" opacity=".55"/>
+<g filter="url(#shadow)">
+ <path d="M133 170 Q55 70 100 48 Q180 54 192 174Z M379 170 Q457 70 412 48 Q332 54 320 174Z" fill="url(#fur)" stroke="#9c5b32" stroke-width="8"/>
+ <ellipse cx="256" cy="300" rx="153" ry="157" fill="url(#fur)" stroke="#a7683e" stroke-width="5"/>
+ <ellipse cx="256" cy="363" rx="118" ry="100" fill="url(#muzzle)"/>
+ <ellipse cx="256" cy="202" rx="115" ry="105" fill="url(#fur)"/>
+ <path d="M155 253 Q184 281 210 262 Q256 233 302 262 Q328 281 357 253 L343 319 Q256 355 169 319Z" fill="url(#muzzle)"/>
+ <ellipse cx="208" cy="218" rx="30" ry="37" fill="url(#eye)"/><ellipse cx="304" cy="218" rx="30" ry="37" fill="url(#eye)"/>
+ <circle cx="198" cy="205" r="9" fill="#fff"/><circle cx="294" cy="205" r="9" fill="#fff"/>
+ <ellipse cx="256" cy="278" rx="29" ry="20" fill="#171526"/><ellipse cx="247" cy="271" rx="8" ry="5" fill="#fff" opacity=".8"/>
+ <path d="M256 296 Q250 325 226 316 M256 296 Q262 325 286 316" fill="none" stroke="#713b35" stroke-width="7" stroke-linecap="round"/>
+ <path d="M238 323 Q256 351 274 323 Q267 362 256 362 Q245 362 238 323" fill="#f35c7b"/>
+ <path d="M139 355 Q256 407 373 355 L363 393 Q256 439 149 393Z" fill="url(#collar)" stroke="#9ce7ff" stroke-width="5"/>
+ <path d="M235 394 L277 394 L277 421 Q256 438 235 421Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="4"/>
+ <circle cx="256" cy="430" r="28" fill="url(#gold)" stroke="#fff0a0" stroke-width="5"/>
+ <path d="M256 414 C248 403 236 411 241 422 L256 439 L271 422 C276 411 264 403 256 414Z" fill="#fff0a0"/>
+ <path d="M128 137 Q165 70 212 121" fill="none" stroke="#fff" stroke-width="9" opacity=".24" stroke-linecap="round" filter="url(#shine)"/>
+</g>
+<text x="256" y="493" text-anchor="middle" fill="#dff6ff" font-family="Arial,sans-serif" font-size="18" font-weight="bold" letter-spacing="3">GOLDEN DOG</text>
+</svg>
