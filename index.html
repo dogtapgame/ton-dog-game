@@ -104,7 +104,7 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <button class="nav-btn" type="button" data-target="rank" onclick="showView('rank',this)"><span class="nav-ico">🏆</span>LEADERBOARD</button>
  <button class="nav-btn" type="button" data-target="rewards" onclick="showView('rewards',this)"><span class="nav-ico">🎁</span>REWARDS</button>
 </nav>
-<section class="panel view-panel active" data-view="home" aria-label="Game balance and tapping">
+<section class="panel view-panel" data-view="home" aria-label="Game balance and tapping">
  <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
  <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 5000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
@@ -122,12 +122,16 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <div class="wallet-status" id="tonWalletStatus" aria-live="polite">Wallet not connected.</div><div class="wallet-copy" id="tonWalletAddress"></div></div>
 </section>
 
-<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
+<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
+ <div class="skin-note">Buy a premium skin with Telegram Stars and receive its matching collectible NFT FREE. NFT delivery is manual and takes 1–3 business days after your purchase is verified. Limited collection: 100 NFTs per design. Connect your TON wallet before claiming. Original Dog remains free.</div>
+ <div id="skins" class="skin-grid">Loading dog collection...</div>
+</section>
+<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
 
-<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
+<section class="panel view-panel active" data-view="shop"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
  <div class="skin-note">100 Stars per box. Every purchase gives these guaranteed digital bonuses: +5,000 Dog Points, +2,000 bonus points, and +500 Energy (up to your 5,000 Energy limit). 💵 Cash prizes are coming soon and are not available yet.</div>
  <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b>Premium Surprise Box</b><small>+7,000 total points · +500 energy</small></div><button class="buy" onclick="buyMysteryBox()">100 ⭐ OPEN</button></div>
  <div class="notice" id="boxNotice" aria-live="polite"></div>
@@ -143,11 +147,8 @@ body{perspective:1200px;background:radial-gradient(ellipse at 50% -10%,#398ac2 0
  <div class="skin-note" id="refLink" style="margin-top:10px;overflow-wrap:anywhere"></div>
 </section>
 
-<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
- <div class="skin-note">Buy a premium skin with Telegram Stars and receive its matching collectible NFT FREE. NFT delivery is manual and takes 1–3 business days after your purchase is verified. Limited collection: 100 NFTs per design. Connect your TON wallet before claiming. Original Dog remains free.</div>
- <div id="skins" class="skin-grid">Loading dog collection...</div>
-</section>
-<section class="panel view-panel active" data-view="home"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
+
+<section class="panel view-panel" data-view="home"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
  <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">PLAY DAILY</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
  </div></section>
 <section class="panel view-panel" data-view="rank"><div class="section-title"><h2>🏆 DAILY LEADERBOARD</h2><span class="tag">RESETS 00:00 UTC</span></div><div id="leaders" class="leaders">Loading players...</div></section>
