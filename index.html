@@ -17,18 +17,18 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--navy:#071b36;--blue:#123f70;--gold:#ffd66b;--gold2:#f4a928;--ink:#eaf5ff;--muted:#a9c3df;--panel:#102d50;--line:#2b5c88}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#23639a 0,#102d50 38%,#06152b 78%);padding:16px 14px 30px;overflow-x:hidden}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#23639a 0,#102d50 38%,#06152b 78%);padding:16px 14px 100px;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#9bd5ff 1px,transparent 1px);background-size:25px 25px}
 .wrap{position:relative;z-index:1;max-width:500px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}.brand{font-weight:1000;letter-spacing:1.5px;font-size:17px;color:#fff;text-shadow:0 2px 0 #061329}.brand span{color:var(--gold)}.live{font-size:10px;letter-spacing:1px;font-weight:900;color:#b9f7dc;background:#104c4a;border:1px solid #267d70;padding:7px 11px;border-radius:30px}
 .whitepaper-link{font-size:10px;letter-spacing:.5px;font-weight:900;color:#ffe49a;text-decoration:none;background:#3b2c14;border:1px solid #8d6a2c;padding:7px 10px;border-radius:30px;white-space:nowrap}
 .hero{text-align:center;padding:10px 8px 18px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold);text-transform:uppercase}.hero h1{font-size:29px;line-height:1.1;margin:8px 0 4px;font-weight:1000;text-shadow:0 3px 0 #06152b}.hero p{margin:0;color:var(--muted);font-size:12px}
-.panel{background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff0c,transparent 45%);pointer-events:none}.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}.balance{font-size:34px;font-weight:1000;color:var(--gold);text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px}.balance small{font-size:13px;color:#ffe7a5}
+.view-panel{display:none}.view-panel.active{display:block}.panel{background:linear-gradient(145deg,rgba(26,67,108,.97),rgba(9,31,58,.98));border:1px solid #3973a2;border-radius:25px;padding:18px;margin:13px 0;box-shadow:0 12px 0 #041326,0 18px 32px #0006,inset 0 1px 0 #ffffff22;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff0c,transparent 45%);pointer-events:none}.balance-label{font-size:11px;letter-spacing:2px;font-weight:900;color:#b7d6f3}.balance{font-size:34px;font-weight:1000;color:var(--gold);text-shadow:0 3px 0 #8a5511,0 0 18px #ffcb4c55;margin:2px 0 12px}.balance small{font-size:13px;color:#ffe7a5}
 .dog-stage{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 8px}.halo{position:absolute;width:178px;height:178px;border-radius:50%;background:radial-gradient(circle,#55bfff44,#2b8ce522 55%,transparent 70%);border:1px solid #8bd5ff33;box-shadow:0 0 45px #40aaff22}.dog{position:relative;font-size:116px;line-height:1;cursor:pointer;user-select:none;filter:drop-shadow(0 13px 4px #020b19aa);transform:translateY(-3px);animation:bob 2.4s ease-in-out infinite}.dog:active{transform:scale(.91)}@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}.coin{position:absolute;font-size:25px;animation:float 3s ease-in-out infinite}.c1{left:12%;top:28%}.c2{right:12%;top:22%;animation-delay:.7s}.c3{right:20%;bottom:5%;animation-delay:1.2s}@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-13px) rotate(10deg)}}
 .energy-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#c6ddf2;margin:5px 2px 7px}.bar{height:11px;background:#06172c;border:1px solid #315c82;border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#28c7ff,#7be8ff);border-radius:20px;box-shadow:0 0 12px #37caff;transition:width .25s}
 .tapbtn{width:100%;border:0;border-radius:17px;padding:17px 12px;margin:17px 0 8px;background:linear-gradient(180deg,#ffe99b,#ffc33e 55%,#e99a1d);color:#422500;font-weight:1000;font-size:19px;letter-spacing:1px;text-shadow:0 1px #fff8;box-shadow:0 6px 0 #995d12,0 10px 22px #ffbf3b33,inset 0 2px 0 #fff9;cursor:pointer}.tapbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #995d12}.subrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smallbtn{border:1px solid #4b83b0;border-radius:14px;padding:12px 7px;background:linear-gradient(180deg,#1b4b78,#123357);color:#eaf6ff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #06172a;cursor:pointer}.smallbtn.gold{background:linear-gradient(180deg,#ffe49a,#f5b832);color:#452b05;border-color:#ffdf81;box-shadow:0 4px 0 #9b6414}
 .notice{min-height:18px;color:#ffe49a;font-size:11px;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}.section-title h2{font-size:16px;letter-spacing:.5px;margin:0;font-weight:1000}.tag{font-size:9px;color:#b9ddff;border:1px solid #477ba4;border-radius:20px;padding:5px 8px;font-weight:900;letter-spacing:1px}.shopgrid{display:grid;gap:10px}.pack{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #376b98;box-shadow:inset 0 1px 0 #ffffff12}.pack-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#ffe9a9,#d99525);box-shadow:0 4px 0 #87530f;flex-shrink:0}.pack-info{flex:1;min-width:0}.pack-info b{display:block;font-size:13px}.pack-info small{color:#b5cce3;font-size:10px}.buy{border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:11px;box-shadow:0 3px 0 #95600f;cursor:pointer}
 .skin-grid{display:grid;gap:10px}.skin-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:linear-gradient(110deg,#1a4671,#102b4c);border:1px solid #4a79a0}.skin-preview{width:58px;height:58px;display:grid;place-items:center;border-radius:15px;background:radial-gradient(circle at 35% 25%,#fff8,#ffffff12 55%,#0003);font-size:35px;filter:drop-shadow(0 5px 4px #0008);flex-shrink:0}.skin-info{flex:1;min-width:0}.skin-info b{display:block;font-size:13px}.skin-info small{font-size:10px;color:#b5cce3}.skin-listing{display:grid;gap:8px}.nft-glass-case{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:15px;background:linear-gradient(135deg,#0b2444,#123d68);border:1px solid #58baff;box-shadow:inset 0 0 18px #47baff22,0 4px 12px #0005}.nft-glass{width:58px;height:68px;display:grid;place-items:center;flex-shrink:0;border:2px solid #65caff;border-radius:14px 14px 10px 10px;background:linear-gradient(180deg,#7edbff33,#173b68aa);box-shadow:inset 0 0 12px #8be0ff55,0 0 12px #38baff44;font-size:34px}.nft-glass-info{min-width:0}.nft-glass-info b{display:block;color:#a9e6ff;font-size:10px;letter-spacing:.6px}.nft-glass-info strong{display:block;color:#9ff0ca;font-size:11px;margin:3px 0}.nft-glass-info small{display:block;color:#c4d9ee;font-size:9px;line-height:1.4}.skin-action{min-width:76px;border:0;border-radius:11px;padding:10px 9px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:10px;box-shadow:0 3px 0 #95600f;cursor:pointer}.skin-action.owned{background:linear-gradient(180deg,#9eecc8,#43b987);color:#063d2b;box-shadow:0 3px 0 #176b4b}.skin-action.active{background:linear-gradient(180deg,#8bd5ff,#3698df);color:#052c4b;box-shadow:0 3px 0 #145b8d}.skin-note{font-size:10px;color:#a9c3df;line-height:1.5;margin:-4px 1px 10px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.login-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.login-day{padding:10px 4px;border-radius:12px;background:#0a2340;border:1px solid #376b98;text-align:center;font-size:10px;color:#c5d9ee}.login-day b{display:block;color:#ffd66b;font-size:12px;margin:4px 0}.login-day.active{border-color:#ffd66b;background:#60471955}.login-day.done{border-color:#45bd91;background:#104c3d88;color:#b9f7dc}.login-claim{width:100%;margin-top:8px}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(145deg,#194574,#102b4b);border:1px solid #376b98;box-shadow:0 4px 0 #06182c}.tile .ico{font-size:24px}.tile b{display:block;font-size:12px;margin-top:5px}.soon{font-size:9px;color:#ffd978;letter-spacing:1px;font-weight:900}.leaders{font-size:12px;line-height:2;color:#d8eaff;text-align:left}.login-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.login-day{padding:10px 4px;border-radius:12px;background:#0a2340;border:1px solid #376b98;text-align:center;font-size:10px;color:#c5d9ee}.login-day b{display:block;color:#ffd66b;font-size:12px;margin:4px 0}.login-day.active{border-color:#ffd66b;background:#60471955}.login-day.done{border-color:#45bd91;background:#104c3d88;color:#b9f7dc}.login-claim{width:100%;margin-top:8px}.bottom-nav{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(480px,calc(100% - 22px));display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:7px;background:#071a31ee;border:1px solid #3973a2;border-radius:20px;box-shadow:0 8px 28px #0009;backdrop-filter:blur(12px)}.nav-btn{border:0;background:transparent;color:#a9c3df;border-radius:13px;padding:7px 2px 6px;font-size:9px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.nav-btn .nav-ico{font-size:19px;line-height:1.1}.nav-btn.active{color:#ffe08a;background:#244b70;box-shadow:inset 0 0 0 1px #6cb9e8}.foot{text-align:center;color:#7899b8;font-size:10px;padding:14px 5px 4px}
  .wallet-card{background:linear-gradient(145deg,#153e65,#0b2543);border:1px solid #3d83ad;border-radius:16px;padding:14px;margin:10px 0}.wallet-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.wallet-copy{font-size:11px;color:#b9d5ed;overflow-wrap:anywhere;margin-top:9px}.wallet-status{font-size:11px;color:#b9f7dc;margin-top:8px}.wallet-btn{min-height:42px;border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(180deg,#ffe99b,#f3b52f);color:#422800;font-weight:1000;font-size:12px;cursor:pointer}
 </style>
 </head>
@@ -36,7 +36,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 <header class="top"><div class="brand">🐾 TON <span>DOG GAME</span></div><div class="live">● PLAY & EARN</div>
 <a class="whitepaper-link" href="/whitepaper.html">📄 WHITEPAPER</a></header>
 <section class="hero"><div class="eyebrow">Welcome, Dog Trainer</div><h1>LET'S GET PAW-SOME!</h1><p>Tap your best friend and collect points.</p></section>
-<section class="panel" aria-label="Game balance and tapping">
+<section class="panel view-panel active" data-view="home" aria-label="Game balance and tapping">
  <div class="balance-label">YOUR POINTS</div><div class="balance"><span id="points">—</span> <small>PTS</small></div>
  <div class="dog-stage"><div class="halo"></div><span class="coin c1">🪙</span><span class="coin c2">✨</span><span class="coin c3">🦴</span><div class="dog" id="dog" role="button" aria-label="Tap dog">🐕</div></div>
  <div class="energy-head"><span>⚡ ENERGY</span><span><b id="energy">—</b> / 5000</span><span id="regenLabel">+1 in <b id="energyTimer">—</b></span></div><div class="bar"><i id="energybar"></i></div>
@@ -44,46 +44,54 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
  <div class="subrow"><button class="smallbtn" style="grid-column:1/-1" onclick="note('VIP Club is coming soon!')">👑 VIP CLUB</button></div>
  <div class="notice" id="notice" aria-live="polite"></div>
 </section>
-<section class="panel"><div class="section-title"><h2>🎁 7-DAY LOGIN REWARDS</h2><span class="tag">DAILY BONUS</span></div>
+<section class="panel view-panel active" data-view="home"><div class="section-title"><h2>🎁 7-DAY LOGIN REWARDS</h2><span class="tag">DAILY BONUS</span></div>
  <div class="skin-note" id="loginStatus">Claim your reward every day. Miss a day and your streak restarts at Day 1. Philippine time (UTC+8).</div>
  <div class="login-days" id="loginDays">Loading rewards...</div>
  <button class="tapbtn login-claim" id="daily">🎁 CLAIM DAILY REWARD</button>
 </section>
-<section class="panel"><div class="section-title"><h2>💎 TON WALLET</h2><span class="tag">TON CONNECT</span></div>
+<section class="panel view-panel" data-view="wallet"><div class="section-title"><h2>💎 TON WALLET</h2><span class="tag">TON CONNECT</span></div>
  <div class="wallet-card"><div class="wallet-row"><div><b>Connect your TON wallet</b><div class="skin-note" style="margin:5px 0 0">Connect securely to view your wallet address. Connecting does not transfer funds.</div></div><div id="ton-connect"></div></div>
  <div class="wallet-status" id="tonWalletStatus" aria-live="polite">Wallet not connected.</div><div class="wallet-copy" id="tonWalletAddress"></div></div>
 </section>
 
-<section class="panel"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🛍️ DOG SHOP</h2><span class="tag">POWER UP</span></div><div class="shopgrid">
  <div class="pack"><div class="pack-icon">🦴</div><div class="pack-info"><b>Good Boy Pack</b><small>3,500 points · 150 ⭐</small></div><button class="buy" onclick="buy('pro')">BUY</button></div>
  <div class="pack"><div class="pack-icon">👑</div><div class="pack-info"><b>Legendary Dog Pack</b><small>10,000 points · 400 ⭐</small></div><button class="buy" onclick="buy('mega')">BUY</button></div>
  </div></section>
 
-<section class="panel"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🎁 PREMIUM SURPRISE BOX</h2><span class="tag">TELEGRAM STARS</span></div>
  <div class="skin-note">100 Stars per box. Every purchase gives these guaranteed digital bonuses: +5,000 Dog Points, +2,000 bonus points, and +500 Energy (up to your 5,000 Energy limit). 💵 Cash prizes are coming soon and are not available yet.</div>
  <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b>Premium Surprise Box</b><small>+7,000 total points · +500 energy</small></div><button class="buy" onclick="buyMysteryBox()">100 ⭐ OPEN</button></div>
  <div class="notice" id="boxNotice" aria-live="polite"></div>
 </section>
 
-<section class="panel"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
+<section class="panel view-panel" data-view="missions"><div class="section-title"><h2>🎯 DAILY MISSIONS</h2><span class="tag">EARN POINTS</span></div>
  <div class="skin-note">Complete missions by tapping your dog. Progress resets daily at 00:00 UTC.</div>
  <div id="missions" class="shopgrid">Loading missions...</div>
 </section>
-<section class="panel"><div class="section-title"><h2>👥 INVITE FRIENDS</h2><span class="tag">EARN TOGETHER</span></div>
+<section class="panel view-panel" data-view="referral"><div class="section-title"><h2>👥 INVITE FRIENDS</h2><span class="tag">EARN TOGETHER</span></div>
  <div class="skin-note">Share your personal invite link. When a friend joins and makes 100 taps, you earn 1,000 points and your friend gets 500 points. One reward per invited account.</div>
  <div class="pack"><div class="pack-icon">🎁</div><div class="pack-info"><b id="refCount">Loading referrals...</b><small id="refQualified">Qualified friends: —</small></div><button class="buy" onclick="shareReferral()">INVITE</button></div>
  <div class="skin-note" id="refLink" style="margin-top:10px;overflow-wrap:anywhere"></div>
 </section>
 
-<section class="panel"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
+<section class="panel view-panel" data-view="shop"><div class="section-title"><h2>🐕 PREMIUM 3D DOG SKINS</h2><span class="tag">PERMANENT</span></div>
  <div class="skin-note">Buy a premium skin with Telegram Stars and receive its matching collectible NFT FREE. NFT delivery is manual and takes 1–3 business days after your purchase is verified. Limited collection: 100 NFTs per design. Connect your TON wallet before claiming. Original Dog remains free.</div>
  <div id="skins" class="skin-grid">Loading dog collection...</div>
 </section>
-<section class="panel"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
+<section class="panel view-panel active" data-view="home"><div class="section-title"><h2>🎮 GAME CENTER</h2><span class="tag">COMING SOON</span></div><div class="tiles">
  <div class="tile"><div class="ico">👑</div><b>VIP Club</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">🎯</div><b>Missions</b><span class="soon">PLAY DAILY</span></div><div class="tile"><div class="ico">🎁</div><b>Rewards</b><span class="soon">COMING SOON</span></div><div class="tile"><div class="ico">👤</div><b>Profile</b><span class="soon">COMING SOON</span></div>
  </div></section>
-<section class="panel"><div class="section-title"><h2>🏆 DAILY LEADERBOARD</h2><span class="tag">RESETS 00:00 UTC</span></div><div id="leaders" class="leaders">Loading players...</div></section>
+<section class="panel view-panel" data-view="rank"><div class="section-title"><h2>🏆 DAILY LEADERBOARD</h2><span class="tag">RESETS 00:00 UTC</span></div><div id="leaders" class="leaders">Loading players...</div></section>
 <div class="foot">TON DOG GAME · Keep tapping, good dog! 🐾<br>TON wallet connection powered by TON Connect.</div>
+<nav class="bottom-nav" aria-label="Game navigation">
+<button class="nav-btn active" data-target="home" onclick="showView('home',this)"><span class="nav-ico">🏠</span>HOME</button>
+<button class="nav-btn" data-target="shop" onclick="showView('shop',this)"><span class="nav-ico">🛍️</span>SHOP</button>
+<button class="nav-btn" data-target="referral" onclick="showView('referral',this)"><span class="nav-ico">👥</span>REFERRAL</button>
+<button class="nav-btn" data-target="missions" onclick="showView('missions',this)"><span class="nav-ico">🎯</span>MISSIONS</button>
+<button class="nav-btn" data-target="rank" onclick="showView('rank',this)"><span class="nav-ico">🏆</span>RANK</button>
+<button class="nav-btn" data-target="wallet" onclick="showView('wallet',this)"><span class="nav-ico">💎</span>WALLET</button>
+</nav>
 </main>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script>
@@ -92,6 +100,11 @@ if(tg){tg.ready();tg.expand();}
 const headers=()=>({'Authorization':'tma '+(tg?.initData||''),'Content-Type':'application/json'});
 const $=id=>document.getElementById(id);
 function note(s){$('notice').textContent=s;}
+function showView(view,button){
+ document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.dataset.view===view));
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===view));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 async function api(path,method='GET',body=null){
   const opts={method,headers:headers()};if(body!==null)opts.body=JSON.stringify(body);
   const r=await fetch(path,opts);
